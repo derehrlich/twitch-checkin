@@ -75,9 +75,10 @@
   #chat { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; overflow: hidden;
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%); mask-image: linear-gradient(to bottom, transparent, #000 14%); }
   #hint { display: none; margin: auto; text-align: center; color: #e9f1fb; font-size: 24px; line-height: 1.4; padding: 0 20px; }
-  .row { display: grid; grid-template-rows: 0fr; max-width: 100%; animation: grow .5s cubic-bezier(.23, 1, .32, 1) forwards; }
+  .row { display: grid; grid-template-rows: 0fr; max-width: 100%; animation: grow .9s cubic-bezier(.22, 1, .36, 1) forwards; }
   .row > .clip { min-height: 0; overflow: hidden; padding: calc(4px * var(--s)) 4px calc(var(--gap) - 4px * var(--s)) 4px; }
   @keyframes grow { to { grid-template-rows: 1fr; } }
+  .row.still, .row.still .bubble { animation-duration: .01s; animation-delay: 0s; }
   .bubble { display: flex; align-items: center; gap: 12px; box-sizing: border-box; padding: calc(8px * var(--s)) calc(14px * var(--s)) calc(8px * var(--s)) calc(10px * var(--s)); background: var(--plank);
     border-left: 6px solid var(--edge); border-radius: 12px; box-shadow: 0 4px 0 rgba(0, 0, 0, .4);
     opacity: 0; animation: in .5s ease-out .1s forwards; }
@@ -182,24 +183,25 @@ function build(m) {
   return row;
 }
 const bubbleOf = (row) => row.querySelector('.bubble');
-function add(m) { const row = build(m); SHOWN.set(m.id, row); chat.append(row); } // neueste unten
-function drop(id) { SHOWN.get(id)?.remove(); SHOWN.delete(id); }
-function trim() { // so viele, wie in die Spalte passen: die ältesten oben fallen heraus
-  const room = chat.clientHeight;
-  const used = () => [...chat.children].reduce((h, r) => h + r.offsetHeight, 0);
-  while (chat.children.length > 1 && used() > room) { for (const [id, row] of SHOWN) if (row === chat.firstElementChild) { drop(id); break; } }
+// Ruhiger Chat: Neue Nachrichten schieben von unten nach, ältere gleiten oben aus dem Bild (der obere Rand blendet sie aus).
+// Nichts wird wegen Abgelaufen oder Platzmangel plötzlich entfernt; nur sehr alte, längst unsichtbare Zeilen räumt die Seite leise auf.
+const KEEP = 40;
+let first = true; // beim ersten Laden stehen die bisherigen Nachrichten sofort da, ohne Einflug
+function add(m) {
+  const row = build(m);
+  if (first) row.classList.add('still');
+  SHOWN.set(m.id, row); chat.append(row);
+  while (chat.children.length > KEEP) { const old = chat.firstElementChild; for (const [id, r] of SHOWN) if (r === old) SHOWN.delete(id); old.remove(); }
 }
 function render(d) {
   const hint = $('hint');
   if (!d.enabled) { hint.style.display = 'block'; hint.textContent = 'Das Chat-Overlay ist im Admin ausgeschaltet (Chat → Chat-Overlay).'; return; }
   hint.style.display = 'none';
-  const ids = new Set(d.messages.map((m) => m.id));
   for (const m of d.messages) {
-    if (!SHOWN.has(m.id)) add(m);
-    else if (bubbleOf(SHOWN.get(m.id)).dataset.sig !== sig(m)) style(bubbleOf(SHOWN.get(m.id)), m);
+    if (!SHOWN.has(m.id)) add(m); // alt → neu, jede kommt unten dazu
+    else if (bubbleOf(SHOWN.get(m.id)).dataset.sig !== sig(m)) style(bubbleOf(SHOWN.get(m.id)), m); // Stil der Person hat sich geändert
   }
-  for (const id of [...SHOWN.keys()]) if (!ids.has(id)) drop(id);
-  trim();
+  first = false;
 }
 const DEMOCHAT = [
   ['Anna', '#ff8fc0', 'Guten Abend zusammen!'], ['Ben', '', 'Das Alpaka-Overlay ist so süß 🦙'],
@@ -209,7 +211,6 @@ let demoN = 0;
 function demo() {
   const [n, c, text, g, s] = DEMOCHAT[demoN % DEMOCHAT.length];
   add({ id: 'demo' + demoN++, t: Date.now(), n, c, g: Boolean(g), s: Boolean(s), m: [{ x: text }] });
-  trim();
 }
 async function pollChat() {
   const ctl = new AbortController();
@@ -222,8 +223,7 @@ async function pollChat() {
 }
 
 pollPause(); setInterval(pollPause, 4000); setInterval(clock, 250);
-setInterval(trim, 600); // auch nach dem Aufwachsen neuer Zeilen noch einmal prüfen
-if (params.has('demo')) { demo(); setInterval(demo, 2500); }
+if (params.has('demo')) { first = false; demo(); setInterval(demo, 4000); }
 else {
   pollChat(); setInterval(pollChat, 2000);
   setTimeout(() => location.reload(), 6 * 3600 * 1000); // Sicherheitsnetz für lange Streams
