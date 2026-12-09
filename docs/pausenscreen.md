@@ -1,6 +1,6 @@
 # Pausenbildschirm (große Pause-Szene)
 
-Eine eigene OBS-Szene für die Pause: Dein Spielbild wird **verkleinert** in einen Holzrahmen links oben gesetzt, der **Chat** steht **groß** rechts daneben, unter dem Bild stehen der Pausentext, ein Countdown und ein Fortschrittsbalken.
+Eine eigene OBS-Szene für die Pause: Dein Spielbild wird **verkleinert** in einen gelb gerahmtes Fenster links oben gesetzt, der **Chat** steht **groß** rechts daneben, unter dem Bild stehen der Pausentext, ein Countdown und ein Fortschrittsbalken.
 
 ## Einrichten (einmalig)
 1. In OBS eine neue **Szene „Pause“** anlegen.
@@ -14,6 +14,11 @@ Eine eigene OBS-Szene für die Pause: Dein Spielbild wird **verkleinert** in ein
 - Text und Zeit wie beim kleinen Pause-Overlay: im Chat `!pause 5 Essen holen` und `!weiter` (nur Mods), oder im Admin unter Overlays → Pause. Ohne Text steht „Kurze Pause“, ohne Zeit gibt es keinen Countdown.
 - Ist die Zeit um, steht „Gleich geht es weiter“.
 - Das kleine Pause-Overlay (`/pause`) bleibt unverändert, du kannst beides benutzen.
+
+## Hintergrund austauschen
+- Standard ist der blaue **Bauplan** (wie beim Startbildschirm).
+- `?bg=start`: nimmt den Hintergrund, den du im Admin beim **Startbildschirm** hochgeladen hast (Bild oder animierte HTML-Datei wie „Werkstattwand“ oder „Nachtlager“). So tauschst du ihn an einer Stelle für beide Bildschirme.
+- `?bg=https://…`: ein eigenes Bild oder eine animierte HTML-Datei (Adresse endet auf `.html`) von einer Internetadresse. Bei beiden Wegen braucht der OBS-Rechner Internet, wenn die Datei Bilder von außen nachlädt. Das Fenster fürs Spielbild bleibt immer frei.
 
 ## Zusätze
 - `?demo`: Beispiel mit Chat und Countdown. `?alpaka=0`: Chat ohne Alpakas.

@@ -11,28 +11,43 @@
      Links ist ein „Fenster“ ausgespart: Dort schaut dein verkleinertes Spielbild durch (in OBS darunter legen, siehe docs/pausenscreen.md).
      Rechts steht der Chat groß, unter dem Fenster der Pausentext mit Countdown.
      Gesteuert wie das kleine Pause-Overlay: !pause Text / !weiter oder die Knöpfe im Admin (Overlays → Pause).
-     ?demo  Beispiel mit Chat und Countdown   ?guide  zeigt, wo das Spielbild hin soll   ?alpaka=0  Chat ohne Alpakas */
+     Look wie der Startbildschirm: Bauplan-Blau, gelbe Rahmen, Warnstreifen.
+     ?demo  Beispiel mit Chat und Countdown   ?guide  zeigt, wo das Spielbild hin soll   ?alpaka=0  Chat ohne Alpakas
+     ?bg=start  nimmt statt des Bauplans den Hintergrund, den du im Admin für den Startbildschirm hochgeladen hast
+     ?bg=https://…  eigenes Bild oder animierte HTML-Datei (.html) von einer Adresse */
   :root { --hx: 60px; --hy: 60px; --hw: 1152px; --hh: 648px; --s: 1.3;
     --alpaka: calc(52px * var(--s)); --name: calc(1.2rem * var(--s)); --text: calc(1.1rem * var(--s)); --gap: calc(10px * var(--s));
-    --plank: rgba(34, 19, 10, .86); --edge: #9a6532; --edge-dark: #2b180c; --glow: rgba(246, 184, 46, .14); }
+    --plank: rgba(8, 14, 24, .85); --edge: #f6b82e; --glow: rgba(246, 184, 46, .12); --navy: #0c121c; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; font-family: var(--font); }
   #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--k, 1)); }
 
-  /* Hintergrund aus Holz, mit ausgespartem Fenster für das Spielbild (OBS zeigt dort durch) */
-  #bg { position: absolute; inset: 0;
+  /* Hintergrund wie beim Startbildschirm: Bauplan-Blau mit Gitter, dazu ausgespartes Fenster für das Spielbild (OBS zeigt dort durch) */
+  #bg { position: absolute; inset: 0; background: #1d2a3a center / cover no-repeat; overflow: hidden;
     clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
       var(--hx) var(--hy), var(--hx) calc(var(--hy) + var(--hh)), calc(var(--hx) + var(--hw)) calc(var(--hy) + var(--hh)), calc(var(--hx) + var(--hw)) var(--hy), var(--hx) var(--hy)); }
-  #bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 40% 45%, transparent 55%, rgba(10, 5, 2, .5) 100%); }
-  /* Rahmen um das Fenster: Messing, innen dunkle Kante, goldene Ecknägel */
+  #bg.plain { background-color: #1b2b3f;
+    background-image: linear-gradient(rgba(140, 195, 240, .2) 1px, transparent 1px), linear-gradient(90deg, rgba(140, 195, 240, .2) 1px, transparent 1px),
+      linear-gradient(rgba(140, 195, 240, .1) 1px, transparent 1px), linear-gradient(90deg, rgba(140, 195, 240, .1) 1px, transparent 1px),
+      radial-gradient(ellipse at 40% 45%, #27415f 0%, #14202f 75%);
+    background-size: 128px 128px, 128px 128px, 26px 26px, 26px 26px, auto; }
+  #bg iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  #bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(8, 12, 20, 0) 0%, rgba(8, 12, 20, .45) 100%); }
+  /* Warnstreifen oben und unten, laufen langsam */
+  .hazard { position: absolute; left: 0; right: 0; height: 28px; background: repeating-linear-gradient(-45deg, #f6b82e 0 24px, #231a10 24px 48px); background-size: 67.88px 100%; animation: slide 6s linear infinite; box-shadow: 0 0 24px rgba(0, 0, 0, .5); }
+  .hazard.top { top: 0; } .hazard.bottom { bottom: 0; animation-direction: reverse; }
+  @keyframes slide { to { background-position: 67.88px 0; } }
+  /* Dunkle Tafeln mit gelbem Rahmen (wie das Schild beim Startbildschirm) */
+  .box { border: 5px solid #f6b82e; border-radius: 18px; background: linear-gradient(#1c2e47, #0e1826); box-shadow: 0 7px 0 rgba(0, 0, 0, .45), 0 0 44px rgba(246, 184, 46, .22); color: #fff3da; }
+  /* Rahmen um das Fenster */
   #hole { position: absolute; left: var(--hx); top: var(--hy); width: var(--hw); height: var(--hh); box-sizing: border-box; pointer-events: none;
-    box-shadow: 0 0 0 4px var(--frame), 0 0 0 12px #b9853e, 0 0 0 16px var(--frame), 0 14px 30px 16px rgba(10, 5, 2, .55), inset 0 0 26px rgba(0, 0, 0, .55); }
-  .nail { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff3bd 0 2px, #e2b04a 4px, #8a5a14 8px); box-shadow: 0 2px 3px rgba(0, 0, 0, .6); }
+    box-shadow: 0 0 0 4px var(--navy), 0 0 0 12px #f6b82e, 0 0 0 16px var(--navy), 0 14px 30px 16px rgba(4, 8, 14, .6), 0 0 60px 16px rgba(246, 184, 46, .18), inset 0 0 26px rgba(0, 0, 0, .5); }
+  .nail { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #5a6c82 0 2px, #1d2a3a 8px); box-shadow: 0 0 0 2px #f6b82e; }
   body:not(.guide) #hole .tip { display: none; }
   body.guide #hole { background: rgba(88, 168, 74, .18); outline: 3px dashed #58a84a; outline-offset: -3px; }
   .tip { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #d7f5cf; font: 600 28px/1.4 var(--font); text-shadow: 0 2px 4px #000; }
 
   /* Pausenkarte unter dem Fenster */
-  #card { position: absolute; left: var(--hx); top: calc(var(--hy) + var(--hh) + 36px); width: var(--hw); height: calc(1080px - var(--hy) - var(--hh) - 36px - 60px); box-sizing: border-box;
+  #card { position: absolute; left: var(--hx); top: calc(var(--hy) + var(--hh) + 34px); width: var(--hw); height: calc(1080px - var(--hy) - var(--hh) - 34px - 54px); box-sizing: border-box;
     padding: 0 44px; display: flex; align-items: center; gap: 36px; overflow: hidden; }
   .cup { font-size: 92px; line-height: 1; animation: bob 2.6s ease-in-out infinite; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); position: relative; }
   .cup::before, .cup::after { content: ''; position: absolute; top: -4px; left: 28px; width: 8px; height: 30px; border-radius: 8px; background: rgba(255, 243, 218, .5); filter: blur(4px); animation: steam 2.8s ease-in infinite; }
@@ -40,38 +55,38 @@
   @keyframes steam { 0% { opacity: 0; transform: translateY(14px) scaleY(.6); } 40% { opacity: .8; } 100% { opacity: 0; transform: translateY(-34px) scaleY(1.4); } }
   @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
   .mid { flex: 1; min-width: 0; }
-  .text { font: 700 66px/1.08 var(--wordmark); letter-spacing: 2px; color: #ffd45e; text-shadow: 3px 3px 0 rgba(43, 24, 12, .8); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .sub { margin-top: 10px; font-size: 30px; font-weight: 600; color: #fff3da; text-shadow: 0 2px 0 rgba(43, 24, 12, .75); }
+  .text { font: 700 66px/1.08 var(--wordmark); letter-spacing: 2px; color: #ffd45e; text-shadow: 3px 3px 0 rgba(20, 12, 4, .85), 0 0 30px rgba(246, 184, 46, .35); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sub { margin-top: 10px; font-size: 30px; font-weight: 600; color: #e9f1fb; text-shadow: 0 2px 0 rgba(0, 0, 0, .7); }
   .sub:empty { display: none; }
-  .clock { flex: none; min-width: 270px; padding: 14px 24px 16px; border-radius: 16px; text-align: center; background: rgba(20, 10, 4, .6); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .5), 0 0 0 2px rgba(214, 168, 90, .45); }
-  .clock .lab { font-size: 20px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #e9d3ae; }
+  .clock { flex: none; min-width: 270px; padding: 14px 24px 16px; border-radius: 16px; text-align: center; background: rgba(0, 0, 0, .35); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .5); }
+  .clock .lab { font-size: 20px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: #f6b82e; }
   .clock .num { font: 700 78px/1.05 var(--wordmark); color: #fff3da; font-variant-numeric: tabular-nums; text-shadow: 0 3px 0 rgba(0, 0, 0, .6); }
   .clock .num.soon { font-size: 36px; line-height: 1.25; color: #ffd45e; animation: blink 1.4s ease-in-out infinite; }
   @keyframes blink { 50% { opacity: .55; } }
   .clock.hidden { display: none; }
-  .bar { position: absolute; left: 44px; right: 44px; bottom: 16px; height: 10px; border-radius: 8px; background: rgba(20, 10, 4, .6); overflow: hidden; box-shadow: inset 0 2px 3px rgba(0, 0, 0, .5); }
-  .bar i { display: block; height: 100%; width: 0; border-radius: 8px; background: linear-gradient(90deg, #f08a24, #f6b82e); transition: width 1s linear; }
+  .bar { position: absolute; left: 44px; right: 44px; bottom: 16px; height: 10px; border-radius: 8px; background: rgba(0, 0, 0, .55); border: 2px solid rgba(255, 243, 218, .45); box-sizing: border-box; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: 8px; background: repeating-linear-gradient(-45deg, #f6b82e 0 11px, #e29b14 11px 22px); transition: width 1s linear; }
   .bar.hidden { display: none; }
 
   /* Chat rechts: groß, neueste Nachricht unten, oben blenden ältere aus */
   #chatbox { position: absolute; left: 1236px; top: 60px; width: 624px; height: 960px; box-sizing: border-box; display: flex; flex-direction: column; padding: 18px 20px 20px; }
-  #chatbox h2 { margin: 0 0 12px; text-align: center; font: 700 34px/1.2 var(--wordmark); letter-spacing: 3px; color: #ffd45e; text-shadow: 3px 3px 0 rgba(43, 24, 12, .8); }
-  #chatbox h2::after { content: ''; display: block; height: 4px; margin: 10px 30px 0; border-radius: 4px; background: linear-gradient(90deg, transparent, #d6a85a, transparent); }
+  #chatbox h2 { margin: 0 0 12px; text-align: center; font: 700 34px/1.2 var(--wordmark); letter-spacing: 4px; color: #ffd45e; text-shadow: 3px 3px 0 rgba(20, 12, 4, .85); }
+  #chatbox h2::after { content: ''; display: block; height: 4px; margin: 10px 30px 0; border-radius: 4px; background: linear-gradient(90deg, transparent, #f6b82e, transparent); }
   #chat { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; overflow: hidden;
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%); mask-image: linear-gradient(to bottom, transparent, #000 14%); }
-  #hint { display: none; margin: auto; text-align: center; color: #e9d3ae; font-size: 24px; line-height: 1.4; padding: 0 20px; }
+  #hint { display: none; margin: auto; text-align: center; color: #e9f1fb; font-size: 24px; line-height: 1.4; padding: 0 20px; }
   .row { display: grid; grid-template-rows: 0fr; max-width: 100%; animation: grow .5s cubic-bezier(.23, 1, .32, 1) forwards; }
   .row > .clip { min-height: 0; overflow: hidden; padding: calc(4px * var(--s)) 4px calc(var(--gap) - 4px * var(--s)) 4px; }
   @keyframes grow { to { grid-template-rows: 1fr; } }
   .bubble { display: flex; align-items: center; gap: 12px; box-sizing: border-box; padding: calc(8px * var(--s)) calc(14px * var(--s)) calc(8px * var(--s)) calc(10px * var(--s)); background: var(--plank);
-    box-shadow: 0 -3px 0 0 var(--edge), 0 3px 0 0 var(--edge), -3px 0 0 0 var(--edge), 3px 0 0 0 var(--edge), inset 0 3px 0 0 var(--glow), inset 0 -3px 0 0 rgba(0, 0, 0, .35), 0 6px 0 0 var(--edge-dark);
+    border-left: 6px solid var(--edge); border-radius: 12px; box-shadow: 0 4px 0 rgba(0, 0, 0, .4);
     opacity: 0; animation: in .5s ease-out .1s forwards; }
   @keyframes in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .alpaka { width: var(--alpaka); height: var(--alpaka); flex-shrink: 0; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .45)); }
   .noalpaka .alpaka { display: none; }
   .wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
   .name { font-family: var(--wordmark); font-weight: 700; font-size: var(--name); line-height: 1.15; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 0 rgba(0, 0, 0, .75); }
-  .bubble .text { font: 500 var(--text)/1.25 var(--font); letter-spacing: 0; color: #f7e8cc; text-shadow: 0 2px 0 rgba(0, 0, 0, .7); -webkit-line-clamp: 3; }
+  .bubble .text { font: 500 var(--text)/1.25 var(--font); letter-spacing: 0; color: #fff3da; text-shadow: 0 2px 0 rgba(0, 0, 0, .7); -webkit-line-clamp: 3; }
   .bubble .text img { height: 1.35em; width: auto; vertical-align: middle; }
   .fx-gradient .name, .fx-gradient .text, .fx-glitter .name, .fx-glitter .text { -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .75)); }
   .fx-gradient .name, .fx-gradient .text { background-image: var(--grad); }
@@ -83,18 +98,19 @@
 </head>
 <body>
 <div id="stage">
-  <div id="bg" class="wood"></div>
-  <div id="hole"><i class="nail" style="left:-6px;top:-6px"></i><i class="nail" style="right:-6px;top:-6px"></i><i class="nail" style="left:-6px;bottom:-6px"></i><i class="nail" style="right:-6px;bottom:-6px"></i>
+  <div id="bg" class="plain"></div>
+  <div class="hazard top"></div><div class="hazard bottom"></div>
+  <div id="hole">
     <div class="tip">Hier erscheint dein Spielbild<br>1152 × 648 Pixel, Position links 60, oben 60</div></div>
 
-  <div id="card" class="panel" aria-live="off">
+  <div id="card" class="box" aria-live="off">
     <div class="cup">☕</div>
     <div class="mid"><div class="text" id="text">Kurze Pause</div><div class="sub" id="sub"></div></div>
     <div class="clock hidden" id="clock"><div class="lab">Weiter in</div><div class="num" id="num"></div></div>
     <div class="bar hidden" id="bar"><i id="fill"></i></div>
   </div>
 
-  <div id="chatbox" class="panel">
+  <div id="chatbox" class="box">
     <h2>Chat</h2>
     <div id="chat"></div>
     <div id="hint"></div>
@@ -109,6 +125,17 @@ if (params.get('alpaka') === '0') $('chat').classList.add('noalpaka');
 // 1920×1080 passt sich jeder Fenstergröße an
 function fit() { document.documentElement.style.setProperty('--k', Math.min(innerWidth / 1920, innerHeight / 1080)); }
 fit(); addEventListener('resize', fit);
+
+// Hintergrund austauschbar: ohne Angabe der Bauplan. ?bg=start = der im Admin hochgeladene Hintergrund des Startbildschirms.
+// ?bg=<Adresse> = ein eigenes Bild (png, jpg, webp, gif) oder eine animierte HTML-Datei (endet auf .html), z. B. ?bg=https://…/werkstatt.html
+function setBg(url, html) {
+  const bg = $('bg'); bg.classList.remove('plain');
+  if (html) { const f = document.createElement('iframe'); f.src = url; f.setAttribute('sandbox', 'allow-scripts'); f.setAttribute('scrolling', 'no'); f.tabIndex = -1; bg.prepend(f); }
+  else bg.style.backgroundImage = `url("${url.replace(/"/g, '%22')}")`;
+}
+const wantBg = params.get('bg');
+if (wantBg === 'start') fetch('/api/startscreen', { cache: 'no-store' }).then((r) => r.json()).then((v) => { if (v.bg) setBg(v.bg, v.bgKind === 'html'); }).catch(() => {});
+else if (wantBg && /^(https?:\/\/|\/)/i.test(wantBg)) setBg(wantBg, /\.html?(\?|#|$)/i.test(wantBg));
 
 // ---------- Pause ----------
 let cfg = null, offset = 0;
