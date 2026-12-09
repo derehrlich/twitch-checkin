@@ -14,7 +14,8 @@
      Look wie der Startbildschirm: Bauplan-Blau, gelbe Rahmen, Warnstreifen.
      ?demo  Beispiel mit Chat und Countdown   ?guide  zeigt, wo das Spielbild hin soll   ?alpaka=0  Chat ohne Alpakas
      ?bg=start  nimmt statt des Bauplans den Hintergrund, den du im Admin für den Startbildschirm hochgeladen hast
-     ?bg=https://…  eigenes Bild oder animierte HTML-Datei (.html) von einer Adresse */
+     ?bg=https://…  eigenes Bild oder animierte HTML-Datei (.html) von einer Adresse
+     ?intro=0  ohne Aufbau-Animation (Kran, Kipper; dauert etwa 11 Sekunden, läuft beim Laden der Seite und wenn eine Pause beginnt) */
   :root { --hx: 60px; --hy: 60px; --hw: 1152px; --hh: 648px; --s: 1.3;
     --alpaka: calc(52px * var(--s)); --name: calc(1.2rem * var(--s)); --text: calc(1.1rem * var(--s)); --gap: calc(10px * var(--s));
     --plank: rgba(8, 14, 24, .85); --edge: #f6b82e; --glow: rgba(246, 184, 46, .12); --navy: #0c121c; }
@@ -95,7 +96,18 @@
   .fx-gradient.fx-glitter .name, .fx-gradient.fx-glitter .text { background-image: var(--gradglit); }
   @keyframes sweep { from { background-position: 150% 0; } to { background-position: -50% 0; } }
   @media (prefers-reduced-motion: reduce) { .row, .bubble, .cup, .cup::before, .cup::after { animation-duration: .01s; animation-delay: 0s; } }
+  /* Aufbau-Animation: bis sie startet, bleiben Chat, Karte und Rahmen unsichtbar (kein Aufblitzen) */
+  .pre #chatbox, .pre #card, .pre #hole { visibility: hidden; }
+  #fx { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+  #gravel { display: none; position: absolute; left: var(--hx); top: var(--hy); width: var(--hw); height: var(--hh); pointer-events: none;
+    background-color: #8d8678;
+    background-image: radial-gradient(circle at 30% 40%, #5f594f 0 4px, transparent 5px), radial-gradient(circle at 70% 65%, #b9b19f 0 4px, transparent 5px), radial-gradient(circle at 50% 20%, #6e675b 0 3px, transparent 4px), linear-gradient(rgba(255, 255, 255, .12), rgba(0, 0, 0, .25));
+    background-size: 29px 23px, 37px 31px, 19px 25px, 100% 100%; }
+  #bits { position: absolute; inset: 0; pointer-events: none; }
+  .bit { position: absolute; width: 10px; height: 10px; border-radius: 30%; background: #8d8678; box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .35); display: none; }
+  .bit:nth-child(3n) { background: #b9b19f; width: 8px; height: 8px; } .bit:nth-child(3n+1) { background: #6e675b; width: 13px; height: 13px; }
 </style>
+<script>if (!/[?&]intro=0/.test(location.search)) document.documentElement.classList.add('pre');</script>
 </head>
 <body>
 <div id="stage">
@@ -116,6 +128,36 @@
     <div id="chat"></div>
     <div id="hint"></div>
   </div>
+
+  <div id="gravel"></div><div id="bits"></div>
+  <svg id="fx" viewBox="0 0 1920 1080" width="1920" height="1080" style="display:none">
+    <defs>
+      <pattern id="lat" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 22L22 0M0 0L22 22" stroke="#f6b82e" stroke-width="3" fill="none"/></pattern>
+      <pattern id="hz" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="14" height="28" fill="#231a10"/><rect x="14" width="14" height="28" fill="#f6b82e"/></pattern>
+    </defs>
+    <g id="crane">
+      <rect x="1878" y="3" width="32" height="1048" fill="#0e1826" stroke="#f6b82e" stroke-width="3"/><rect x="1878" y="3" width="32" height="1048" fill="url(#lat)" opacity=".8"/>
+      <rect x="1160" y="3" width="750" height="24" fill="#0e1826" stroke="#f6b82e" stroke-width="3"/><rect x="1160" y="3" width="750" height="24" fill="url(#lat)" opacity=".85"/>
+      <rect x="1530" y="27" width="36" height="12" fill="#f6b82e" stroke="#231a10" stroke-width="2"/>
+      <line id="cable" x1="1548" y1="39" x2="1548" y2="44" stroke="#dfe7f1" stroke-width="4"/>
+      <g id="slings" stroke="#dfe7f1" stroke-width="3"><line id="s1"/><line id="s2"/></g>
+      <g id="hook"><circle r="8" fill="#f6b82e" stroke="#231a10" stroke-width="3"/></g>
+    </g>
+    <g id="truck" transform="translate(-480 706)">
+      <g id="bedg">
+        <path d="M-6 -92L-12 -180L292 -180L292 -92Z" fill="#f6b82e" stroke="#231a10" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M292 -180L298 -206L262 -206L268 -180Z" fill="#f6b82e" stroke="#231a10" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="-4" y="-122" width="294" height="28" fill="url(#hz)"/>
+      </g>
+      <rect x="-14" y="-92" width="416" height="26" rx="4" fill="#2a3340" stroke="#0b0f16" stroke-width="4"/>
+      <line id="piston" x1="200" y1="-66" x2="200" y2="-110" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
+      <path d="M300 -92L300 -204L352 -204L400 -142L400 -92Z" fill="#f6b82e" stroke="#231a10" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M318 -190L346 -190L382 -146L318 -146Z" fill="#bcd8f2" stroke="#231a10" stroke-width="3"/>
+      <circle id="beacon" cx="326" cy="-214" r="7" fill="#f08a24" stroke="#231a10" stroke-width="2"/>
+      <g fill="#1b2230" stroke="#0b0f16" stroke-width="4"><circle cx="60" cy="-32" r="32"/><circle cx="125" cy="-32" r="32"/><circle cx="340" cy="-32" r="32"/></g>
+      <g fill="#8fa1b8"><circle cx="60" cy="-32" r="12"/><circle cx="125" cy="-32" r="12"/><circle cx="340" cy="-32" r="12"/></g>
+    </g>
+  </svg>
 </div>
 <script src="/chatfx.js"></script>
 <script>
@@ -138,13 +180,109 @@ const wantBg = params.get('bg');
 if (wantBg === 'start') fetch('/api/startscreen', { cache: 'no-store' }).then((r) => r.json()).then((v) => { if (v.bg) setBg(v.bg, v.bgKind === 'html'); }).catch(() => {});
 else if (wantBg && /^(https?:\/\/|\/)/i.test(wantBg)) setBg(wantBg, /\.html?(\?|#|$)/i.test(wantBg));
 
+// ---------- Aufbau-Animation (etwa 11 Sekunden) ----------
+// Kran hebt den Chat von unten herein, ein Kipper schüttet Kies ins Fenster, fährt weg, der Kies sinkt ab und gibt das Spielbild frei, zuletzt kommt die Pausenkarte.
+// Läuft beim Laden der Seite und wenn eine Pause neu beginnt. ?intro=0 schaltet sie ab. (?introt=5 zeigt nur den Stand bei Sekunde 5, zum Ansehen.)
+const INTRO_SECONDS = 11, GROUND = 706, CX = 1548, PIVY = -92, DX = 440;
+const HOLE = { w: 1152, h: 648 };
+const E = { io: (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), out: (x) => 1 - Math.pow(1 - x, 3), in: (x) => x * x * x };
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const rot = (x, y, deg) => { const r = deg * Math.PI / 180; return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)]; };
+const fx = $('fx'), gravel = $('gravel'), bitsEl = $('bits'), chatbox = $('chatbox'), card = $('card'), hole = $('hole');
+const BITS = Array.from({ length: 44 }, () => { const b = document.createElement('i'); b.className = 'bit'; bitsEl.append(b); return b; });
+let playing = false, introStart = 0;
+
+// Oberfläche des Kieshaufens (y in Fenster-Koordinaten) an der Stelle x
+function surface(x, t) {
+  if (t >= 9.4) { const q = E.io(seg(t, 9.4, 10.8)); return cl(HOLE.h * q + 14 * Math.sin(x / 70 + q * 5) * Math.sin(Math.PI * q), 0, HOLE.h); }
+  const p = Math.pow(seg(t, 3.2, 7.0), .9);
+  const base = HOLE.h - HOLE.h * Math.pow(p, 1.5);
+  const bump = 270 * Math.sin(Math.PI * p) * Math.exp(-(((x - DX) / (160 + 500 * p)) ** 2));
+  return cl(base - bump, 0, HOLE.h);
+}
+
+function renderIntro(t) {
+  // Kipper: fährt ein, kippt, fährt rückwärts wieder weg
+  const tx = t < 8 ? lerp(-480, 560, E.out(seg(t, .3, 2.4))) : lerp(560, -480, E.io(seg(t, 8, 9.6)));
+  const a = t < 7.2 ? -36 * E.io(seg(t, 2.6, 3.6)) : -36 * (1 - E.io(seg(t, 7.2, 8)));
+  $('truck').setAttribute('transform', `translate(${tx} ${GROUND})`);
+  $('bedg').setAttribute('transform', `rotate(${a} 0 ${PIVY})`);
+  const [px, py] = rot(200, -18, a); // Anschluss des Kolbens am Kippkasten
+  $('piston').setAttribute('x2', px); $('piston').setAttribute('y2', PIVY + py);
+  $('beacon').setAttribute('opacity', Math.floor(t * 4) % 2 ? 1 : .25);
+
+  // Kies im Fenster
+  const filling = t >= 3.2 && t < 10.9;
+  gravel.style.display = filling ? 'block' : 'none';
+  if (filling) {
+    const pts = [`0px ${HOLE.h}px`];
+    for (let x = 0; x <= HOLE.w; x += 24) pts.push(`${x}px ${surface(x, t)}px`);
+    pts.push(`${HOLE.w}px ${HOLE.h}px`);
+    gravel.style.clipPath = `polygon(${pts.join(',')})`;
+  }
+  // Fallende Steinchen vom Rand des Kippkastens, solange er oben ist und der Haufen noch nicht darüber liegt
+  const [lx, ly] = rot(-12, -180 - PIVY, a), lipX = tx + lx, lipY = GROUND + PIVY + ly;
+  BITS.forEach((b, i) => {
+    let on = a < -22 && t > 3.2 && t < 7.2;
+    if (on) {
+      const tau = (((t / .5) + i / BITS.length) % 1) * .5;
+      const x = lipX + ((i * 37) % 21 - 10) - (40 + (i % 5) * 14) * tau, y = lipY + 900 * tau * tau;
+      on = y < 60 + surface(x - 60, t) && x > 60 && x < 1212;
+      if (on) { b.style.left = x + 'px'; b.style.top = y + 'px'; }
+    }
+    b.style.display = on ? 'block' : 'none';
+  });
+
+  // Kran: fährt ein, hebt den Chat von unten an seinen Platz (mit Pendeln), löst die Seile, fährt wieder weg
+  const lift = E.io(seg(t, 1, 5.6)), oy = 1100 * (1 - lift), top = 60 + oy;
+  const dx = 22 * Math.sin(2.4 * (t - 1)) * Math.pow(1 - seg(t, 1, 5.6), 1.2) * (t > 1 ? 1 : 0);
+  const ex = t < 6.6 ? 320 * (1 - E.out(seg(t, .1, 1.1))) : 320 * E.in(seg(t, 6.6, 8));
+  const h = cl(top - 42, 16, 90), hy = top - h;
+  chatbox.style.transform = `translate(${dx}px, ${oy}px) rotate(${dx * .06}deg)`; chatbox.style.transformOrigin = '50% 0';
+  $('crane').setAttribute('transform', `translate(${ex} 0)`);
+  $('cable').setAttribute('x2', CX + dx); $('cable').setAttribute('y2', hy);
+  $('hook').setAttribute('transform', `translate(${CX + dx} ${hy + 6})`);
+  const sl = $('slings'); sl.setAttribute('opacity', 1 - seg(t, 6, 6.6));
+  for (const [id, x] of [['s1', 1266], ['s2', 1830]]) { const l = $(id); l.setAttribute('x1', CX + dx); l.setAttribute('y1', hy + 6); l.setAttribute('x2', x + dx); l.setAttribute('y2', top + 4); }
+
+  // Rahmen blendet ein, Pausenkarte kommt zuletzt von unten herein
+  hole.style.opacity = seg(t, 0, .8);
+  const c = seg(t, 7, 8.2);
+  card.style.opacity = c > 0 ? 1 : 0; card.style.transform = `translateY(${(1 - E.out(c)) * 260}px)`;
+}
+
+function endIntro() {
+  playing = false;
+  for (const el of [chatbox, card, hole]) { el.style.transform = ''; el.style.opacity = ''; el.style.transformOrigin = ''; }
+  fx.style.display = 'none'; gravel.style.display = 'none'; BITS.forEach((b) => { b.style.display = 'none'; });
+}
+
+function startIntro() {
+  if (params.get('intro') === '0' || playing) return;
+  playing = true; introStart = performance.now();
+  fx.style.display = 'block';
+  const freeze = parseFloat(params.get('introt'));
+  const loop = () => {
+    const t = Number.isFinite(freeze) ? freeze : (performance.now() - introStart) / 1000;
+    renderIntro(t);
+    document.documentElement.classList.remove('pre');
+    if (Number.isFinite(freeze)) return;
+    if (t >= INTRO_SECONDS) endIntro(); else requestAnimationFrame(loop);
+  };
+  loop();
+}
+
 // ---------- Pause ----------
 let cfg = null, offset = 0;
 const DEMO = { show: true, text: 'Kurz Trinkpause', sub: 'Gleich geht es weiter!', startedAt: Date.now() - 60_000, until: Date.now() + 5 * 60_000, now: Date.now() };
 async function pollPause() {
   try {
     const v = params.has('demo') ? DEMO : await (await fetch('/api/pause', { cache: 'no-store' })).json();
-    offset = v.now - Date.now(); cfg = v;
+    offset = v.now - Date.now();
+    const was = cfg && cfg.show; cfg = v;
+    if (was === false && v.show) startIntro(); // Pause hat gerade begonnen: Aufbau noch einmal zeigen
   } catch { /* beim nächsten Mal wieder */ }
 }
 const two = (n) => String(n).padStart(2, '0');
@@ -222,7 +360,7 @@ async function pollChat() {
   finally { clearTimeout(timer); }
 }
 
-pollPause(); setInterval(pollPause, 4000); setInterval(clock, 250);
+startIntro(); pollPause(); setInterval(pollPause, 4000); setInterval(clock, 250);
 if (params.has('demo')) { first = false; demo(); setInterval(demo, 4000); }
 else {
   pollChat(); setInterval(pollChat, 2000);
