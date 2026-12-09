@@ -61,6 +61,11 @@
   status = 200
 
 [[redirects]]
+  from = "/pausenscreen"
+  to = "/pausenscreen.html"
+  status = 200
+
+[[redirects]]
   from = "/kochen"
   to = "/kochen.html"
   status = 200
