@@ -20,7 +20,7 @@ const OLD = { checkin: 'zuschauer', besucher: 'zuschauer', alerts: 'ereignisse',
 const OVERLAYS = [
   ['Chat-Leiste (waagerecht)', '/chat', '1920 × 120', 'chatleiste'], ['Klassischer Chat', '/chat-hoch', '560 × 420', 'chatleiste'],
   ['Alpaka-Leiste', '/alpakas', '1920 × 120', 'alpakas'], ['Startbildschirm', '/startscreen', '1920 × 1080', 'startscreen'],
-  ['Pause', '/pause', '1920 × 1080', 'pause'], ['Kochen', '/kochen', '1920 × 1080', 'kochen'], ['Abspann', '/abspann', '1920 × 1080', 'abspann'], ['Rangliste', '/rangliste?overlay', 'frei', 'abspann'],
+  ['Pause', '/pause', '1920 × 1080', 'pause'], ['Pausenbildschirm', '/pausenscreen', '1920 × 1080', 'pause'], ['Kochen', '/kochen', '1920 × 1080', 'kochen'], ['Abspann', '/abspann', '1920 × 1080', 'abspann'], ['Rangliste', '/rangliste?overlay', 'frei', 'abspann'],
   ['Sport-Scoreboard', '/sport', '1920 × 1080', 'sport'], ['Countdown', '/countdown', '1920 × 1080', 'feier'],
   ['Glücksrad', '/rad', '1920 × 1080', 'rad'], ['Gewinnspiel-Ziehung', '/gewinn/overlay', '1920 × 1080', 'gewinn'], ['Umfrage', '/umfrage', '1920 × 1080', 'umfrage'], ['Meine Stadtwache (Zuschauer-Seite)', '/meine', 'Browser', 'meine'],
   ['Mediakit (öffentliche Seite)', '/mediakit', 'Browser', 'mediakit'],
