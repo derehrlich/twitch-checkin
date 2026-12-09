@@ -5,6 +5,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+// Feste Uhr: Die Geburtstags-Ziehung hat feste Standardzeiten (Punkte ab 23.11., Tickets ab 30.11., Mitternachts-Los 29.11.).
+// Ohne feste Uhr wäre der Test nur vor dem 30.11. grün. Die Uhr startet am 25.11.2026 und läuft danach normal weiter.
+{
+  const RealDate = Date, shift = RealDate.parse('2026-11-25T12:00:00Z') - RealDate.now();
+  globalThis.Date = class extends RealDate {
+    constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + shift); }
+    static now() { return RealDate.now() + shift; }
+  };
+}
+
 process.env.LOCAL_STORE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'checkin-test-'));
 Object.assign(process.env, {
   TWITCH_CLIENT_ID: 'cid', TWITCH_CLIENT_SECRET: 'csecret', EVENTSUB_SECRET: 'hooksecret1234',
