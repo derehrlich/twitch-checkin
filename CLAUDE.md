@@ -75,6 +75,9 @@ test/run.mjs         Unit-Tests (npm test), test/e2e/admin.mjs Browser-Test (npm
 ## Pausenbildschirm
 - `public/pausenscreen.html` (`/pausenscreen`, 1920×1080, `?guide`, `?demo`, `?alpaka=0`): eigene OBS-Szene. Look wie der Startbildschirm (Bauplan-Blau, gelbe Rahmen, Warnstreifen), Hintergrund austauschbar (`?bg=start` = Startbildschirm-Upload, `?bg=<Adresse>`), ausgespartes Fenster (`clip-path`, Spielbild 1152×648 bei 60/60 liegt in OBS darunter), großer Chat rechts (`/api/chatlog`, Bausteine aus `chatfx.js`), unten Pausentext und Countdown aus `/api/pause`. Keine eigene Logik, nutzt `pause.mjs`. Doku `docs/pausenscreen.md`.
 
+## Weihnachts-Overlay
+- `public/weihnachten-girlande.html` (`/weihnachten-girlande`, 1920×144, oben) und `public/weihnachten-schnee.html` (`/weihnachten-schnee`, 1920×104, unten auf dem Alpaka-Brett): reine SVG-Pixelbilder mit CSS-Bewegung, kein JavaScript, keine Daten, kein Schema-Eintrag. Stehen in `OVERLAYS` (OBS-Adressen). Ebene Schnee: über Marcels Overlay, unter Alpakas und Kamera. Doku `docs/weihnachten.md`.
+
 ## Koch-Overlay
 - `netlify/lib/overlays/kochen.mjs` (Schlüssel `cook/state`: Gericht, Countdown), öffentlich `GET /api/kochen`, Seite `public/kochen.html` (`/kochen`, `?size=`, `?demo`), Admin-Route `netlify/lib/admin/kochen.mjs` + `public/admin/js/kochen.js` (Seite „Kochen“ im Reiter Overlays). Zwei Karten: Schild „Heute in der Küche:“ mit Gericht und dem `!rezept`-Befehl (aus `rezeptCommand`, nur wenn `rezeptEnabled`) links oben, Countdown rechts unten (Minuten ab jetzt oder bis zu einem Zeitpunkt, danach blinkt `countdown.doneText`, Standard „Guten Appetit!“). Kein Schema-Eintrag, keine eigenen Chat-Befehle. Plätze sind auf Marcels Küchenkamera abgestimmt (Dunstabzugshaube, leere Schranktüren); steht die Kamera anders, die Plätze oben in der Datei ändern. Doku `docs/kochen.md`.
 

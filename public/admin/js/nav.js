@@ -23,6 +23,7 @@ const OVERLAYS = [
   ['Pause', '/pause', '1920 × 1080', 'pause'], ['Pausenbildschirm', '/pausenscreen', '1920 × 1080', 'pause'], ['Kochen', '/kochen', '1920 × 1080', 'kochen'], ['Abspann', '/abspann', '1920 × 1080', 'abspann'], ['Rangliste', '/rangliste?overlay', 'frei', 'abspann'],
   ['Sport-Scoreboard', '/sport', '1920 × 1080', 'sport'], ['Countdown', '/countdown', '1920 × 1080', 'feier'],
   ['Glücksrad', '/rad', '1920 × 1080', 'rad'], ['Gewinnspiel-Ziehung', '/gewinn/overlay', '1920 × 1080', 'gewinn'], ['Umfrage', '/umfrage', '1920 × 1080', 'umfrage'], ['Meine Stadtwache (Zuschauer-Seite)', '/meine', 'Browser', 'meine'],
+  ['Weihnachten: Girlande oben', '/weihnachten-girlande', '1920 × 144', 'obs'], ['Weihnachten: Schnee unten', '/weihnachten-schnee', '1920 × 104', 'obs'],
   ['Mediakit (öffentliche Seite)', '/mediakit', 'Browser', 'mediakit'],
 ];
 
