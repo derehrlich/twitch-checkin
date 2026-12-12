@@ -119,3 +119,13 @@
   from = "/meine"
   to = "/meine.html"
   status = 200
+
+[[redirects]]
+  from = "/weihnachten-girlande"
+  to = "/weihnachten-girlande.html"
+  status = 200
+
+[[redirects]]
+  from = "/weihnachten-schnee"
+  to = "/weihnachten-schnee.html"
+  status = 200
