@@ -52,7 +52,7 @@ const KINDS = { chatter, streams, verlauf };
 export async function exportStats(kind, { from, to } = {}, settings) {
   if (!Object.hasOwn(KINDS, kind)) return null;
   if ([from, to].some((d) => d && !DAY.test(d))) return { error: 'Ungültiges Datum' };
-  if (from && to && from > to) return { error: '„Von“ liegt nach „Bis“' };
+  if (from && to && from > to) [from, to] = [to, from]; // vertauscht eingetragen: einfach umdrehen
   const sessions = (await allSessions()).filter((s) => { const d = dayOf(settings, Date.parse(s.startedAt)); return (!from || d >= from) && (!to || d <= to); });
   const range = from || to ? `-${from || 'anfang'}-bis-${to || 'heute'}` : '';
   return { name: `stadtwache-${kind}${range}.csv`, csv: await KINDS[kind](sessions, settings) };

@@ -4064,7 +4064,7 @@ await test('Statistik-Export: Chatter, Streams und Verlauf als CSV, Zeitraum, Ig
   assert.deepEqual((await lines('verlauf?from=2031-03-09&to=2031-03-09')).slice(1), ['"09.03.2031";"19:00";"Bau";"Enshrouded";"Anna";7']);
   assert.equal((await lines('chatter?from=2032-01-01')).length, 1, 'leerer Zeitraum: nur die Kopfzeile');
   assert.equal((await get('chatter?from=quatsch')).status, 400);
-  assert.equal((await get('chatter?from=2031-03-09&to=2031-03-01')).status, 400);
+  assert.equal((await lines('verlauf?from=2031-03-09&to=2031-03-05')).length, 4, 'vertauschtes Von/Bis wird umgedreht');
   assert.equal((await get('constructor')).status, 404);
   assert.equal((await get('chatter', '')).status, 401);
   for (const k of await db.list('stat/')) await db.delete(k);

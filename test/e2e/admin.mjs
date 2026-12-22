@@ -199,7 +199,7 @@ await abs.close(); ok('Chat und Overlays: Einstellungen, Abspann und Rangliste l
 // 8b. Statistik als Tabelle herunterladen
 await page.click('.tabs button[data-tab="statistik"]');
 await page.fill('#stFrom', '2030-01-01');
-const [csv] = await Promise.all([page.waitForEvent('download'), page.click('[data-export="chatter"]')]);
+const [csv] = await Promise.all([page.waitForEvent('download'), page.click('#stExport button[formaction$="/chatter"]')]);
 assert.equal(csv.suggestedFilename(), 'stadtwache-chatter-2030-01-01-bis-heute.csv');
 assert.ok(await page.isVisible('#stExport')); ok('Statistik: Tabelle wird heruntergeladen, die Seite bleibt offen');
 
