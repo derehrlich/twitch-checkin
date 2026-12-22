@@ -60,6 +60,13 @@ export async function loadStats() { data = await api('GET', 'stats'); reviewShow
 export function initStats() {
   wireTips($('stBars')); wireTips($('stFollowers')); wireTips($('stReview'));
   $('stCheck').addEventListener('click', run(async () => { data = await api('POST', 'stats/check', {}); render(); toast('Gemessen ✓'); }));
+  $('stExport').addEventListener('click', (e) => {
+    const kind = e.target.closest('[data-export]')?.dataset.export;
+    if (!kind) return;
+    const from = $('stFrom').value, to = $('stTo').value;
+    if (from && to && from > to) return toast('„Von“ liegt nach „Bis“', true);
+    location.href = `/api/admin/stats/export/${kind}?${new URLSearchParams({ from, to })}`; // Download, die Seite bleibt offen
+  });
   onAct($('stList'), '[data-id]', async (act, row) => {
     const id = row.dataset.id;
     if (act === 'review') {

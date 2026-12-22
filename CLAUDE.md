@@ -89,6 +89,7 @@ test/run.mjs         Unit-Tests (npm test), test/e2e/admin.mjs Browser-Test (npm
 - Messung `netlify/lib/statistik/stats.mjs`: Timer in `server.mjs` jede Minute, nur bei `statsEnabled` (standardmäßig aus). Speicher `stat/session/<id>` (Zuschauer-Kurve, Spitze, Summe), `stat/day/<Tag>` (Follower, Abos), `stat/live`, `stat/state`. Eine Lücke unter 10 Minuten bleibt derselbe Stream. Follower/Abos über `channels/followers` und `subscriptions` (vorhandene Berechtigungen, `total`).
 - Mediakit `netlify/lib/statistik/mediakit.mjs`: Angaben in `mediakit/config`, eingelesene CSV-Kennzahlen in `mediakit/csv` (Einnahmen-Spalten werden nie gelesen, die Datei nie gespeichert). Öffentlich `GET /mediakit` (`netlify/functions/mediakit.mjs`, 404 bis „veröffentlicht“, `noindex` solange Zielgruppe, Preise oder E-Mail fehlen, alle Eingaben werden maskiert). Anbieter-Kriterien stehen nie auf der öffentlichen Seite. Logo und Banner liegen als `public/img/mediakit-*`.
 - **Stream-Rückblick** (`reviewOf` in `stats.mjs`, Admin `GET stats/<id>`, `latest` in `GET stats`): Zahlen, Verlauf, Check-ins (`checked/<Tag>/`), Follows/Abos/Bits/Raids aus dem Abspann-Protokoll (`log/<Tag>/`) im Zeitraum, Vergleich mit den bis zu 10 Streams davor und die aktivsten Chatter. Nachrichten je Stream zählt `countStreamChat` im **Speicher** (kein Schreibzugriff pro Nachricht), `statTick` sichert sie jede Minute nach `stat/chat/<id>`.
+- **Export als Tabelle** (`netlify/lib/statistik/export.mjs`, `GET /api/admin/stats/export/<chatter|streams|verlauf>?from=&to=`, Karte auf der Statistik-Seite): CSV mit Strichpunkt, Dezimalkomma und BOM für deutsches Excel. Neue Tabelle = Funktion in `KINDS` plus Knopf mit `data-export`. Ignorierliste des Abspanns gilt auch hier (`chattersOf`).
 
 ## Umfragen
 - `netlify/lib/overlays/umfrage.mjs` (Schlüssel `poll/state`, `poll/vote/<id>/<twitchId>`, `poll/history/…`), öffentlich `GET /api/umfrage`, Seite `public/umfrage.html` (`/umfrage`, `?pos=`, `?size=`, `?demo`), Admin `netlify/lib/admin/umfrage.mjs` + `public/admin/js/umfrage.js` (Seite „Umfragen“), Einstellungen Schema-Schlüssel `poll`, Doku `docs/umfragen.md`. Befehle `!umfrage` und `!umfrageende` (nur Mods, in `BEFEHLE`), Stimmen sind einfach `1` bis `6` oder `!1` im Chat (`chat.mjs`, unabhängig von „Chat-Befehle“). Stimmen laufen durch ein Schloss, Stimmen werden mit dem Ende gelöscht, es wird nie gespeichert wer wie gestimmt hat. Beenden: Timer in `server.mjs` alle 5 Sekunden und beim Abruf des Overlays (`tick`).
@@ -104,7 +105,7 @@ test/run.mjs         Unit-Tests (npm test), test/e2e/admin.mjs Browser-Test (npm
 - `public/rezept.html` (`/rezept`, öffentlich, ohne Cloudflare Access): Rezept steht fest in der Datei (Mengen für 4 Portionen, `ZUTATEN`, die Seite rechnet um, Start 15 Portionen, `?p=` setzt die Zahl). Befehl `!rezept` (in `BEFEHLE`, Schalter `rezeptEnabled`, standardmäßig aus, Schema-Schlüssel `chat`, Gruppe „Rezept“) schreibt den Link. Neues Rezept = Datei anpassen.
 
 ## Tests
-- `npm ci && npm test` (aktuell 145 Tests). Vor jedem Pull Request ausführen; neue Funktionen bekommen einen Test in `test/run.mjs`.
+- `npm ci && npm test` (aktuell 147 Tests). Vor jedem Pull Request ausführen; neue Funktionen bekommen einen Test in `test/run.mjs`.
 - Der Browser-Test läuft mit `npm run test:e2e`.
 
 ## Stolperfallen
