@@ -4035,6 +4035,41 @@ await test('Adventure-Einreichung: Twitch und Discord in einer Liste, Duplikate,
   delete process.env.LINK_SECRET;
 });
 
+await test('Statistik-Export: Chatter, Streams und Verlauf als CSV, Zeitraum, Ignorierliste, Schutz vor Formeln, nur mit Login', async () => {
+  const get = (p, c = cookie) => admin(adminReq('GET', `stats/export/${p}`, null, c));
+  await admin(adminReq('PUT', 'settings', { creditsIgnore: 'nightbot' }, cookie));
+  for (const k of await db.list('stat/')) await db.delete(k);
+  const add = async (iso, x, users) => {
+    const t = Date.parse(iso), id = String(t).padStart(15, '0');
+    await db.set(`stat/session/${id}`, { id, startedAt: iso, lastSeen: t + 3_600_000, endedAt: new Date(t + 3_600_000).toISOString(), samples: 4, sumViewers: 50, peak: 20, curve: [], title: 'Bau', game: 'Enshrouded', ...x });
+    if (users) await db.set(`stat/chat/${id}`, { users });
+  };
+  await add('2031-03-01T18:00:00.000Z', { title: 'Ohne Zähler' });
+  await add('2031-03-05T18:00:00.000Z', { title: '=1+1; "Turm"', followersStart: 10, followersEnd: 7 }, { u1: { name: 'AltAnna', n: 4 }, u2: { name: 'Ben', n: 9 }, nb: { name: 'Nightbot', n: 50 } });
+  await add('2031-03-09T18:00:00.000Z', {}, { u1: { name: 'Anna', n: 7 } });
+  const lines = async (p) => new TextDecoder('utf-8', { ignoreBOM: true }).decode(await (await get(p)).arrayBuffer()).trimEnd().split('\r\n');
+
+  const res = await get('chatter');
+  assert.match(res.headers.get('content-type'), /text\/csv/); assert.match(res.headers.get('content-disposition'), /stadtwache-chatter\.csv/);
+  const c = await lines('chatter');
+  assert.ok(c[0].startsWith('\uFEFF"Platz";'), 'BOM für Excel');
+  assert.deepEqual(c.slice(1), ['1;"Anna";11;2;5,5;"05.03.2031";"09.03.2031"', '2;"Ben";9;1;9;"05.03.2031";"05.03.2031"'], 'neuester Name, ohne Nightbot');
+
+  const s = await lines('streams');
+  assert.equal(s.length, 4);
+  assert.ok(s[2].startsWith('"05.03.2031";"19:00";"\'=1+1; ""Turm""";"Enshrouded";60;12,5;20;-3;7;;2;13;'), s[2]);
+  assert.ok(s[3].includes('"Ohne Zähler";"Enshrouded";60;12,5;20;;;;;;0;'), 'nicht gemessen bleibt leer');
+
+  assert.equal((await lines('verlauf')).length, 4);
+  assert.deepEqual((await lines('verlauf?from=2031-03-09&to=2031-03-09')).slice(1), ['"09.03.2031";"19:00";"Bau";"Enshrouded";"Anna";7']);
+  assert.equal((await lines('chatter?from=2032-01-01')).length, 1, 'leerer Zeitraum: nur die Kopfzeile');
+  assert.equal((await get('chatter?from=quatsch')).status, 400);
+  assert.equal((await get('chatter?from=2031-03-09&to=2031-03-01')).status, 400);
+  assert.equal((await get('constructor')).status, 404);
+  assert.equal((await get('chatter', '')).status, 401);
+  for (const k of await db.list('stat/')) await db.delete(k);
+});
+
 await test('Lichtshows: richtige Show je Event, ein Aufruf, Fehler stürzen nie ab', async () => {
   const licht = await import('../netlify/lib/ereignisse/licht.mjs');
   assert.equal(licht.showFor('channel.raid', {}), 'raid');

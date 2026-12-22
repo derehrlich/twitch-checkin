@@ -21,6 +21,14 @@ Oben auf der Seite **Zahlen → Twitch-Statistik** steht der Rückblick auf dein
 
 In der Liste darunter öffnet „Rückblick“ den Rückblick auf einen älteren Stream. Die Chatter werden erst ab dem Update gezählt, bei älteren Streams steht dort „noch nicht gezählt“. Gezählt wird nur, solange die Messung eingeschaltet ist und du live bist. Der Bot (du) und die Namen auf der Ignorierliste des Abspanns zählen nicht.
 
+## Als Tabelle herunterladen
+Auf der Seite **Zahlen → Twitch-Statistik** gibt es unter der Liste der Streams die Karte „Als Tabelle herunterladen“. Die Dateien (CSV) öffnest du mit Excel, LibreOffice oder Google Tabellen. Mit „Von“ und „Bis“ grenzt du den Zeitraum ein, ohne Datum ist alles dabei.
+- **Chatter gesamt:** eine Zeile je Person: Platz, Name, Nachrichten, in wie vielen Streams, Durchschnitt, zuerst und zuletzt geschrieben
+- **Alle Streams:** eine Zeile je Stream: Dauer, Zuschauer, Follower, Abos, Chatter, Nachrichten, Check-ins, Bits, Raids
+- **Chatter je Stream:** wer in welchem Stream wie viel geschrieben hat
+
+Ein leeres Feld heißt „wurde nicht gemessen“. Der Inhalt der Nachrichten ist nie dabei. In der Datei stehen Namen von Zuschauern, also bitte nicht öffentlich teilen.
+
 ## Mediakit
 Eine öffentliche Seite mit deinen Kennzahlen, Zeitplan, Zielgruppe und Partnerformaten, zum Beispiel für Anfragen von Firmen.
 1. **Zahlen:** Entweder die eigene Messung (letzte 30 Tage) oder ein Twitch-Export. Export: Twitch Creator-Dashboard → Statistiken → „Analysen und Einnahmen nach Tag“ als CSV. Auf der Mediakit-Seite hochladen. Gelesen werden nur Streamzeiten, Zuschauer und Follower, **keine Einnahmen**, und die Datei selbst wird nicht gespeichert.

@@ -196,6 +196,13 @@ await abs.goto('http://localhost:8092/rangliste'); await abs.waitForSelector('#g
 assert.equal(await abs.locator('#grid section').count(), 5); assert.deepEqual(absErrs, []);
 await abs.close(); ok('Chat und Overlays: Einstellungen, Abspann und Rangliste laden');
 
+// 8b. Statistik als Tabelle herunterladen
+await page.click('.tabs button[data-tab="statistik"]');
+await page.fill('#stFrom', '2030-01-01');
+const [csv] = await Promise.all([page.waitForEvent('download'), page.click('[data-export="chatter"]')]);
+assert.equal(csv.suggestedFilename(), 'stadtwache-chatter-2030-01-01-bis-heute.csv');
+assert.ok(await page.isVisible('#stExport')); ok('Statistik: Tabelle wird heruntergeladen, die Seite bleibt offen');
+
 // 9. Abmelden
 await page.click('#logout'); await page.waitForSelector('#login:visible'); ok('Abmelden zeigt wieder die Anmeldung');
 console.log('Fehler im Browser:', JSON.stringify(errs));

@@ -162,16 +162,19 @@ export async function adminView(settings, now = Date.now()) {
   };
 }
 
-/** Rückblick auf einen Stream: Zahlen, Verlauf, Chat, Check-ins, Raids und was sonst passiert ist. Nur für Marcel (Admin). */
-export async function reviewOf(id, settings, now = Date.now()) {
-  if (!/^\d{15}$/.test(String(id))) return null;
-  const s = await db.get(sKey(id));
-  if (!s) return null;
-  const info = sessionInfo(s);
+/** Wer im Stream geschrieben hat, die fleißigsten zuerst (ohne die Ignorierliste des Abspanns). null = für diesen Stream wurde nicht gezählt. */
+export async function chattersOf(id, settings) {
+  const doc = await db.get(`stat/chat/${id}`);
+  if (!doc) return null;
+  const ignore = new Set(String(settings.creditsIgnore ?? '').toLowerCase().split(/[\s,;]+/).filter(Boolean));
+  return Object.entries(doc.users ?? {}).map(([userId, u]) => ({ userId, name: u.name, n: u.n })).filter((u) => !ignore.has(String(u.name).toLowerCase()))
+    .sort((a, b) => b.n - a.n || String(a.name).localeCompare(String(b.name), 'de'));
+}
+
+/** Follows, Abos, Geschenke, Bits und Raids im Zeitraum des Streams (Protokoll des Abspanns) und die Check-ins am Stream-Tag. */
+export async function happenedIn(s, settings) {
   const startMs = Date.parse(s.startedAt), endMs = s.endedAt ? Date.parse(s.endedAt) : s.lastSeen;
   const days = [...new Set([streamDay(settings, new Date(startMs)), streamDay(settings, new Date(endMs))])];
-
-  // Follows, Abos, Geschenke, Bits und Raids im Zeitraum des Streams (Protokoll des Abspanns)
   const events = { follows: 0, subs: 0, gifts: 0, bits: 0, raids: [] };
   for (const day of days) for (const k of await db.list(`log/${day}/`)) {
     const x = await db.get(k);
@@ -184,13 +187,20 @@ export async function reviewOf(id, settings, now = Date.now()) {
   }
   let checkins = 0;
   for (const day of days) checkins += (await db.list(`checked/${day}/`)).length;
+  return { events, checkins };
+}
 
-  const chatDoc = await db.get(`stat/chat/${id}`);
-  const ignore = new Set(String(settings.creditsIgnore ?? '').toLowerCase().split(/[\s,;]+/).filter(Boolean));
-  const people = Object.values(chatDoc?.users ?? {}).filter((u) => !ignore.has(String(u.name).toLowerCase()));
+/** Rückblick auf einen Stream: Zahlen, Verlauf, Chat, Check-ins, Raids und was sonst passiert ist. Nur für Marcel (Admin). */
+export async function reviewOf(id, settings, now = Date.now()) {
+  if (!/^\d{15}$/.test(String(id))) return null;
+  const s = await db.get(sKey(id));
+  if (!s) return null;
+  const info = sessionInfo(s);
+  const { events, checkins } = await happenedIn(s, settings);
+  const people = await chattersOf(id, settings);
   const chat = {
-    measured: Boolean(chatDoc), chatters: people.length, messages: people.reduce((a, u) => a + u.n, 0),
-    top: people.sort((a, b) => b.n - a.n || String(a.name).localeCompare(String(b.name), 'de')).slice(0, 5).map((u) => ({ name: u.name, n: u.n })),
+    measured: Boolean(people), chatters: people?.length ?? 0, messages: (people ?? []).reduce((a, u) => a + u.n, 0),
+    top: (people ?? []).slice(0, 5).map((u) => ({ name: u.name, n: u.n })),
   };
 
   // Vergleich mit den bis zu zehn Streams davor

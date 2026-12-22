@@ -783,6 +783,20 @@
         <h2>Letzte Streams</h2>
         <div id="stList"></div>
       </section>
+      <section class="card">
+        <h2>Als Tabelle herunterladen</h2>
+        <p class="muted">Für Excel, LibreOffice oder Google Tabellen. Ohne Datum sind alle gemessenen Streams dabei. Enthalten ist nur, wie viel jemand geschrieben hat, nie der Inhalt.</p>
+        <div class="row">
+          <div><label for="stFrom">Von (leer = Anfang)</label><input id="stFrom" type="date"></div>
+          <div><label for="stTo">Bis (leer = heute)</label><input id="stTo" type="date"></div>
+        </div>
+        <div class="row" id="stExport" style="margin-top:12px">
+          <button data-export="chatter">Chatter gesamt</button>
+          <button data-export="streams" class="ghost">Alle Streams</button>
+          <button data-export="verlauf" class="ghost">Chatter je Stream</button>
+        </div>
+        <p class="muted"><b>Chatter gesamt:</b> eine Zeile je Person mit allen Nachrichten zusammen. <b>Alle Streams:</b> eine Zeile je Stream mit Zuschauern, Followern, Nachrichten, Check-ins und Raids. <b>Chatter je Stream:</b> wer in welchem Stream wie viel geschrieben hat.</p>
+      </section>
       <h2 class="part">Einstellungen und Texte</h2>
       <div data-schema="statistik" class="folds"></div>
     </div>
