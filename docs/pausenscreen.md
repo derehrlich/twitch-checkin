@@ -15,6 +15,12 @@ Eine eigene OBS-Szene für die Pause: Dein Spielbild wird **verkleinert** in ein
 - Ist die Zeit um, steht „Gleich geht es weiter“.
 - Das kleine Pause-Overlay (`/pause`) bleibt unverändert, du kannst beides benutzen.
 
+## Aufbau-Animation (ca. 11 Sekunden)
+Beim Laden der Seite und immer, wenn eine neue Pause beginnt, baut sich der Bildschirm auf: Ein **Kran** hebt den Chat von unten herein, ein **Kipper** schüttet Kies ins Fenster fürs Spielbild und fährt wieder weg, der Kies sinkt ab und gibt dein Spielbild frei, zuletzt fährt die Pausenkarte herein. Danach bleibt alles ruhig stehen.
+- Damit sie bei **jedem Wechsel auf die Szene „Pause“** läuft: in OBS die Browserquelle öffnen (Rechtsklick → Eigenschaften) und **„Browser aktualisieren, wenn Szene aktiv wird“** anhaken.
+- Dein Spielbild ist in den ersten Sekunden unter dem Kies verdeckt, es erscheint erst am Ende der Animation.
+- `?intro=0` hinter der Adresse schaltet die Animation ab.
+
 ## Hintergrund austauschen
 - Standard ist der blaue **Bauplan** (wie beim Startbildschirm).
 - `?bg=start`: nimmt den Hintergrund, den du im Admin beim **Startbildschirm** hochgeladen hast (Bild oder animierte HTML-Datei wie „Werkstattwand“ oder „Nachtlager“). So tauschst du ihn an einer Stelle für beide Bildschirme.
