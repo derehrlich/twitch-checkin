@@ -201,6 +201,10 @@ await page.click('.tabs button[data-tab="statistik"]');
 await page.fill('#stFrom', '2030-01-01');
 const [csv] = await Promise.all([page.waitForEvent('download'), page.click('#stExport button[formaction$="/chatter"]')]);
 assert.equal(csv.suggestedFilename(), 'stadtwache-chatter-2030-01-01-bis-heute.csv');
+const [streamsCsv] = await Promise.all([page.waitForEvent('download'), page.click('#stExport button[formaction$="/streams"]')]);
+assert.equal(streamsCsv.suggestedFilename(), 'stadtwache-streams-2030-01-01-bis-heute.csv');
+const [raidsCsv] = await Promise.all([page.waitForEvent('download'), page.click('[data-panel="statistik"] a[href="/api/admin/raids/export"]')]);
+assert.equal(raidsCsv.suggestedFilename(), 'stadtwache-raids-gesamt.csv');
 assert.ok(await page.isVisible('#stExport')); ok('Statistik: Tabelle wird heruntergeladen, die Seite bleibt offen');
 
 // 9. Abmelden

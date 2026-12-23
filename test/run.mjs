@@ -554,6 +554,23 @@ await test('Raid: Erster Raid heißt „zum ersten Mal“, Nachtragen im Admin u
   assert.equal(list[0].count, 10);
 });
 
+await test('Raid-Gesamtstatistik: CSV inkl. Nachträgen, nur mit Login, keine Änderung der Zähler', async () => {
+  await db.set('raid/export-only-test', { name: '=Nachtrag', count: 3, viewers: 0, first: null, last: null });
+  try {
+    const before = await db.get('raid/777');
+    const res = await admin(adminReq('GET', 'raids/export', null, cookie));
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type'), /text\/csv/);
+    assert.match(res.headers.get('content-disposition'), /stadtwache-raids-gesamt\.csv/);
+    const csv = new TextDecoder('utf-8', { ignoreBOM: true }).decode(await res.arrayBuffer());
+    assert.ok(csv.startsWith('\uFEFF"Kanal";'));
+    assert.ok(csv.includes(`"${before.name}";${before.count};${before.viewers};`));
+    assert.ok(csv.includes(`"'=Nachtrag";3;;"";"";"Nein"`));
+    assert.deepEqual(await db.get('raid/777'), before);
+    assert.equal((await admin(adminReq('GET', 'raids/export', null, ''))).status, 401);
+  } finally { await db.delete('raid/export-only-test'); }
+});
+
 // ---- Schild-Texte, Bilder, Anzeigedauern
 await test('Schild-Texte und Dauern: anpassbar, Nachricht darf leer sein, Raid-Karte bringt Texte mit', async () => {
   const saved = await (await admin(adminReq('PUT', 'settings', { followMessage: 'Schön, dass du da bist', subTitle: 'Neuer Held!', raidMessage: '', alertDuration: 99_999, raidDuration: 12000 }, cookie))).json();
@@ -4055,8 +4072,12 @@ await test('Statistik-Export: Chatter, Streams und Verlauf als CSV, Zeitraum, Ig
   assert.ok(c[0].startsWith('\uFEFF"Platz";'), 'BOM für Excel');
   assert.deepEqual(c.slice(1), ['1;"Anna";11;2;5,5;"05.03.2031";"09.03.2031"', '2;"Ben";9;1;9;"05.03.2031";"05.03.2031"'], 'neuester Name, ohne Nightbot');
 
+  const raidKey = 'log/2031-03-05/export-raid-test';
+  await db.set(raidKey, { t: Date.parse('2031-03-05T18:30:00Z'), type: 'raid', user: 'TestRaider', viewers: 23 });
   const s = await lines('streams');
+  await db.delete(raidKey);
   assert.equal(s.length, 4);
+  assert.ok(s[2].endsWith(';"TestRaider (23)"'), 'Raider und Zuschauer stehen im Gesamtexport');
   assert.ok(s[2].startsWith('"05.03.2031";"19:00";"\'=1+1; ""Turm""";"Enshrouded";60;12,5;20;-3;7;;2;13;'), s[2]);
   assert.ok(s[3].includes('"Ohne Zähler";"Enshrouded";60;12,5;20;;;;;;0;'), 'nicht gemessen bleibt leer');
 

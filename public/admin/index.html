@@ -139,6 +139,8 @@
         <h2>Erfasste Raids</h2>
         <p class="muted">Alle Kanäle, für die der Bot einen Raid-Stand kennt. <b>Live</b> heißt: der Raid kam beim Bot an. <b>Nachgetragen</b> heißt: du hast den Stand von Hand eingetragen. Ein Klick auf eine Zeile übernimmt den Kanal ins Formular unten, um den Stand zu ändern.</p>
         <div class="stats" id="raidStats"></div>
+        <p><a class="ghost" href="/api/admin/raids/export">Raid-Gesamtstatistik als CSV herunterladen</a></p>
+        <p class="muted">Gesamter gespeicherter Stand inklusive Nachträgen; Zuschauerzahlen sind nur für live erfasste Raids bekannt.</p>
         <div style="overflow-x:auto"><table>
           <thead><tr><th>Kanal</th><th>Raids</th><th>Zuschauer gesamt</th><th>Zuletzt live</th><th>Quelle</th></tr></thead>
           <tbody id="raidList"></tbody>
@@ -787,18 +789,19 @@
         <h2>Als Tabelle herunterladen</h2>
         <p class="muted">Für Excel, LibreOffice oder Google Tabellen. Ohne Datum sind alle gemessenen Streams dabei. Enthalten ist nur, wie viel jemand geschrieben hat, nie der Inhalt.</p>
         <!-- Normales Formular ohne Skript: geht auch, wenn der Browser noch eine alte Skriptdatei gespeichert hat -->
-        <form method="get" action="/api/admin/stats/export/chatter" id="stExport">
+        <form method="get" action="/api/admin/stats/export/streams" id="stExport">
           <div class="row">
             <div><label for="stFrom">Von (leer = Anfang)</label><input id="stFrom" name="from" type="date"></div>
             <div><label for="stTo">Bis (leer = heute)</label><input id="stTo" name="to" type="date"></div>
           </div>
           <div class="row" style="margin-top:12px">
-            <button type="submit" formaction="/api/admin/stats/export/chatter">Chatter gesamt</button>
-            <button type="submit" formaction="/api/admin/stats/export/streams" class="ghost">Alle Streams</button>
+            <button type="submit" formaction="/api/admin/stats/export/streams">Gesamtstatistik (alle Streams) · CSV</button>
+            <button type="submit" formaction="/api/admin/stats/export/chatter" class="ghost">Chatter gesamt</button>
             <button type="submit" formaction="/api/admin/stats/export/verlauf" class="ghost">Chatter je Stream</button>
           </div>
         </form>
-        <p class="muted"><b>Chatter gesamt:</b> eine Zeile je Person mit allen Nachrichten zusammen. <b>Alle Streams:</b> eine Zeile je Stream mit Zuschauern, Followern, Nachrichten, Check-ins und Raids. <b>Chatter je Stream:</b> wer in welchem Stream wie viel geschrieben hat.</p>
+        <p class="muted"><b>Chatter gesamt:</b> eine Zeile je Person mit allen Nachrichten zusammen. <b>Gesamtstatistik (alle Streams):</b> eine Zeile je Stream mit Dauer, Zuschauern, Followern, Abos, Nachrichten, Check-ins, Bits und Raids (Kanal und Zuschauerzahl). <b>Chatter je Stream:</b> wer in welchem Stream wie viel geschrieben hat.</p>
+        <p><a href="/api/admin/raids/export">Raid-Gesamtstatistik (alle Zeiten, auch Nachträge) als CSV</a></p>
       </section>
       <h2 class="part">Einstellungen und Texte</h2>
       <div data-schema="statistik" class="folds"></div>

@@ -24,8 +24,10 @@ In der Liste darunter öffnet „Rückblick“ den Rückblick auf einen älteren
 ## Als Tabelle herunterladen
 Auf der Seite **Zahlen → Twitch-Statistik** gibt es unter der Liste der Streams die Karte „Als Tabelle herunterladen“. Die Dateien (CSV) öffnest du mit Excel, LibreOffice oder Google Tabellen. Mit „Von“ und „Bis“ grenzt du den Zeitraum ein, ohne Datum ist alles dabei.
 - **Chatter gesamt:** eine Zeile je Person: Platz, Name, Nachrichten, in wie vielen Streams, Durchschnitt, zuerst und zuletzt geschrieben
-- **Alle Streams:** eine Zeile je Stream: Dauer, Zuschauer, Follower, Abos, Chatter, Nachrichten, Check-ins, Bits, Raids
+- **Gesamtstatistik (alle Streams):** eine Zeile je Stream: Dauer, Zuschauer, Follower, Abos, Chatter, Nachrichten, Check-ins, Bits, Raids
 - **Chatter je Stream:** wer in welchem Stream wie viel geschrieben hat
+
+Die **Raid-Gesamtstatistik (alle Zeiten)** ist separat als CSV im Statistik- und Raid-Reiter verfügbar. Sie enthält eine Zeile je Kanal inklusive Nachträge. Zuschauerzahlen und erster/letzter Raid beziehen sich ausschließlich auf live erfasste Raids; der Datumsfilter gilt für diesen Gesamtexport nicht.
 
 Ein leeres Feld heißt „wurde nicht gemessen“. Der Inhalt der Nachrichten ist nie dabei. In der Datei stehen Namen von Zuschauern, also bitte nicht öffentlich teilen.
 

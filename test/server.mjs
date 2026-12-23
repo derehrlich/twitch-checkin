@@ -113,6 +113,25 @@ const ok = (name) => { n++; console.log('  ok', name); };
   const state = await get('/api/admin/state', { headers: { cookie: lanCookie.split(';')[0] } });
   assert.equal(state.status, 200);
 
+  // Exportwege aus dem Admin-HTML müssen tatsächlich durch den Heimserver funktionieren.
+  const html = await (await get('/admin/')).text();
+  assert.match(html, /<form method="get" action="\/api\/admin\/stats\/export\/streams" id="stExport">/);
+  assert.match(html, /formaction="\/api\/admin\/stats\/export\/streams">Gesamtstatistik/);
+  assert.match(html, /href="\/api\/admin\/raids\/export"/);
+  for (const [url, filename] of [
+    ['/api/admin/stats/export/streams?from=2026-01-01&to=2026-12-31', 'stadtwache-streams-2026-01-01-bis-2026-12-31.csv'],
+    ['/api/admin/raids/export', 'stadtwache-raids-gesamt.csv'],
+  ]) {
+    assert.equal((await get(url)).status, 401);
+    const download = await get(url, { headers: { cookie: lanCookie.split(';')[0] } });
+    assert.equal(download.status, 200);
+    assert.match(download.headers.get('content-type'), /text\/csv/);
+    assert.ok(download.headers.get('content-disposition').includes(filename));
+    assert.ok((await download.text()).includes('Raids'));
+  }
+  ok('Gesamtstatistik und Raid-CSV: Admin-Links und HTTP-Download mit Login');
+
+
   const wrong = await get('/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'falsch' }) });
   assert.equal(wrong.status, 401);
   ok('Login-Cookie (Heimnetz ohne, Tunnel mit Secure), falsches Passwort');
