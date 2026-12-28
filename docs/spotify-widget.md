@@ -74,5 +74,11 @@ Musikwiedergabe. Quelle und Rechte für den Stream separat prüfen.
   Wunschbefehl eine Ausnahme; andere Moderationsregeln bleiben aktiv.
 - Im Admin kannst du einen Track manuell öffnen, annehmen, als gespielt
   markieren, ablehnen oder nach Bestätigung entfernen. Keine automatische
-  Musikwiedergabe, keine Änderungen an deinem Spotify-Konto.
+  Musikwiedergabe. Ohne optionale Playlist-Verbindung keine Änderungen an deinem Spotify-Konto.
 - Einträge der Wunschliste sind Bestandteil des Admin-Backups.
+
+## Optionale Wunschplaylist
+
+Die bisherige Windows-Kopplung bleibt unabhängig. Erstelle mit Spotify Premium im [Developer Dashboard](https://developer.spotify.com/dashboard) eine persönliche App und trage in deren Redirect URI die in Stadtwache unter **Overlays → Musik-Titelanzeige → Spotify-Wunschplaylist** angezeigte HTTPS-Adresse ein. Dort Client-ID (kein Client Secret) und den Link oder die ID deiner eigenen privaten Playlist speichern. Dann „Mit Spotify verbinden“ klicken und nur die Playlist-Rechte bestätigen. Die Verbindung ist optional; die lokale Wunschliste funktioniert auch ohne sie.
+
+Bei Annahme eines Links (auch in der **Live-Regie**) prüft der Bot zuerst, ob die gespeicherte Playlist weiterhin deine eigene private Playlist ist, prüft den aktuellen Inhalt, fügt ausschließlich diesen Titel bei Bedarf hinzu und liest die Playlist zur Bestätigung zurück. Er startet keine Wiedergabe. Bei Fehler bleibt der Wunsch angenommen; der getrennt ausgewiesene Spotify-Abgleich kann erneut geprüft werden. Schon vorhandene Titel werden nicht dupliziert. Ein unklarer Netzwerkausgang wird nicht blind wiederholt; ein erneuter manueller Versuch prüft zuerst den Playlist-Inhalt. Bereits angenommene Wünsche aus der Zeit vor der Kopplung kannst du gezielt über „Spotify erneut prüfen“ übernehmen. Ablehnen, Spielen markieren oder Trennen entfernt keine Tracks. Der Spotify-Token bleibt verschlüsselt in einem separaten, nicht exportierten Speicherbereich; bei Änderung des Admin-/Session-Schlüssels muss neu gekoppelt werden. Ein zufälliger, langer SESSION_SECRET wird empfohlen. Widerruf in Spotify unter „Apps“ möglich. Nur eigene private Playlists sind zugelassen.

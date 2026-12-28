@@ -71,18 +71,29 @@ function renderFavourites() {
   updateHtml('liveFavourites',items.join(''));
 }
 function renderMusic() {
+  const spotify=data.music.spotify||{};
+  const syncStatus=w=>{
+    const result=w.spotifySync;
+    if(result?.status==='added')return '<p class="live-sync live-on">✓ In Spotify-Playlist bestätigt</p>';
+    if(w.status!=='angenommen')return '';
+    if(result?.status==='pending')return '<p class="live-sync muted">Spotify-Abgleich läuft …</p>';
+    return '<p class="live-sync muted">'+esc(result?.message||(spotify.connected?'Spotify-Abgleich nicht bestätigt':'Spotify-Playlist noch nicht verbunden'))+'</p>'+
+      (spotify.connected?button('↻ Spotify erneut prüfen','spotify-sync',w.id,'ghost'):link('Spotify verbinden','musik'));
+  };
+  const playlist=spotify.connected&&/^[A-Za-z0-9]{22}$/.test(spotify.playlistId||'')?'<a class="live-btn ghost" href="https://open.spotify.com/playlist/'+spotify.playlistId+'" target="_blank" rel="noopener noreferrer">↗ Wunschplaylist öffnen</a>':'';
   const wishCard=w=>{
     if(!/^[A-Za-z0-9]{22}$/.test(w.id))return '';
     const status=w.status;
     return tile(w.name||'Unbekannt','Wunsch vom '+time(w.at)+' · '+(status==='offen'?'Offen':'Angenommen'),
       '<a class="live-btn ghost" href="https://open.spotify.com/track/'+w.id+'" target="_blank" rel="noopener noreferrer">↗ Auf Spotify ansehen</a>'+
-      actions(status==='offen'?button('✓ Annehmen','wish',w.id,'good',false,'angenommen'):button('♫ Gespielt','wish',w.id,'good',false,'gespielt'),button('✕ Ablehnen','wish',w.id,'bad',false,'abgelehnt')),
+      actions(status==='offen'?button('✓ Annehmen','wish',w.id,'good',false,'angenommen'):button('♫ Gespielt','wish',w.id,'good',false,'gespielt'),button('✕ Ablehnen','wish',w.id,'bad',false,'abgelehnt'))+syncStatus(w),
       status==='offen'?'attention':''
     );
   };
   return (!data.music.enabled?'<p class="live-empty">Musikwunsch-Command derzeit deaktiviert. Aktivierung unter Musik-Titelanzeige.</p>':'')+h('Offene Musikwünsche ('+pendingWishes().length+')')+(pendingWishes().length?grid([...pendingWishes()].sort((a,b)=>b.at-a.at).map(wishCard).join('')):empty('Keine offenen Wünsche.'))+
     h('Angenommen ('+acceptedWishes().length+')')+(acceptedWishes().length?grid(acceptedWishes().map(wishCard).join('')):empty('Noch keine angenommenen Wünsche.'))+
-    '<p class="muted">Die Freigabe ändert nur den Status in der Stadtwache. Der Titel landet noch nicht automatisch in der Spotify-Wunschplaylist und wird nicht automatisch abgespielt.</p>'+
+    tile('Spotify-Wunschplaylist',spotify.connected?'Verbunden · '+(spotify.playlistName||'Private Playlist'):spotify.configured?'Gespeichert · noch nicht verbunden':'Noch nicht eingerichtet',
+      '<p class="muted live-sync">'+(spotify.connected?'Angenommene Wünsche werden automatisch in diese private Playlist übernommen.':'Ohne Verbindung bleibt die Annahme ausschließlich in der Stadtwache.')+' Es wird keine Wiedergabe gestartet.</p>'+actions(playlist,link(spotify.connected?'Spotify-Einstellungen':'Playlist einrichten','musik'))) +
     actions(link('Alle Wünsche & Einstellungen','musik'));
 }
 function renderCommands(){
@@ -109,9 +120,11 @@ function renderExtra() {
   if(!(section in PATHS) || PATHS[section].some(p=>!(p in extra))) return empty('Lade Bereich …');
   if(section==='stream'){
     const p=extra.pause, s=extra.startscreen, ps=p.state, ss=s.state;
+    const duration=s.config.minutes;
+    const countdown=ss.active?(ss.until>Date.now()?'Countdown aktiv · bis '+time(ss.until):'Countdown abgelaufen · Overlay aktiv'):'Ausgeblendet · '+duration+' Min. Vorlauf';
     return h('Overlays steuern')+grid(
-      tile('Pause',ps.active?'Aktiv: '+ps.text:'Inaktiv',actions(ps.active?button('▶ Weiter','pause-stop','','good'):button('⏸ Starten','pause-start','','primary'),link('Details','pause'))),
-      tile('Startbildschirm',ss.active?'Aktiv · bis '+time(ss.until):'Inaktiv',actions(ss.active?button('■ Beenden','start-stop','','good'):button('▶ Starten','start-start','','primary'),link('Details','startscreen')))
+      tile('Pause',ps.active?'Aktiv: '+ps.text:'Inaktiv',actions(ps.active?button('▶ Weiter','pause-stop','','good'):button('⏸ Starten','pause-start','','primary'),link('Details','pause')))+
+      tile('Startbildschirm (OBS-Overlay)',countdown,actions(button((ss.active?'↻ Neu starten':'▶ Startbildschirm starten')+' ('+duration+' Min)','start-start','','primary'),ss.active?button('+ 5 Minuten','start-extend','','ghost'):'',ss.active?button('■ Beenden','start-stop','','good'):'',link('Details','startscreen'))+'<p class="muted live-sync">Steuert den Countdown im Browser-Overlay. Die OBS-Szene selbst muss in OBS ausgewählt sein.</p>')
     );
   }
   if(section==='poll'){
@@ -209,7 +222,20 @@ async function act(button){
   $('livePanel').classList.add('live-busy');
   try{
     switch(kind){
-      case 'wish': { const w=wishList().find(x=>x.id===id); if(!w)return;await request('PUT','music/wish/'+enc(id),{status:value,expected:w.status});break;}
+      case 'wish': {
+        const w=wishList().find(x=>x.id===id); if(!w)return;
+        const result=await request('PUT','music/wish/'+enc(id),{status:value,expected:w.status});
+        if(value==='angenommen'){
+          const sync=result.wishes.find(x=>x.id===id)?.spotifySync;
+          toast(sync?.status==='added'?'Angenommen · in Spotify bestätigt ✓':'Angenommen · '+(sync?.message||'Spotify-Abgleich noch offen'),sync?.status==='failed'||sync?.status==='unknown');
+          return;
+        }
+        break;
+      }
+      case 'spotify-sync': {
+        const result=await request('POST','spotify/sync/'+enc(id),{});
+        toast(result.status==='added'?'In Spotify bestätigt ✓':result.message||'Spotify-Abgleich noch offen',result.status!=='added');return;
+      }
       case 'toggle': await request('PUT','commands/'+enc(id),{enabled:value==='true'});break;
       case 'command': {
         const c=data.commands.find(x=>x.id===id);if(!c)return;
@@ -258,8 +284,13 @@ async function act(button){
         await request('POST','pause/start',{minutes:m,text});break;
       }
       case 'pause-stop': await request('POST','pause/stop',{});break;
-      case 'start-start': {const m=minutes('Vorlauf in Minuten:',5,120);if(m===null)return;await request('POST','startscreen/start',{minutes:m});break;}
-      case 'start-stop': await request('POST','startscreen/stop',{});break;
+      case 'start-start': {
+        if(extra.startscreen?.state.active&&!confirm('Start-Countdown wirklich neu beginnen?'))return;
+        extra.startscreen=await request('POST','startscreen/start',{});
+        render();toast('Startbildschirm-Overlay läuft ✓');return;
+      }
+      case 'start-extend': extra.startscreen=await request('POST','startscreen/extend',{minutes:5});render();break;
+      case 'start-stop': extra.startscreen=await request('POST','startscreen/stop',{});render();break;
       case 'poll-start': {
         const question=prompt('Frage der Umfrage:','');if(!question?.trim())return;
         const options=prompt('Antworten, mit | trennen:','Ja | Nein');if(options===null)return;
@@ -303,6 +334,7 @@ export function initLive(){
   const categories=groups=>groups.map(([id,icon,label])=>'<button type="button" class="live-category" id="liveCategory-'+id+'" data-live-group="'+id+'" aria-pressed="false"><span aria-hidden="true">'+icon+'</span><b>'+label+'</b><span class="live-count"></span></button>').join('');
   $('liveCategories').innerHTML=categories(GROUPS.slice(0,4));
   $('liveMoreCategories').innerHTML=categories(GROUPS.slice(4));
+  $('liveBackOverview').addEventListener('click',()=>{switchSection('music');$('liveMore').open=false;scrollTo({top:0,behavior:'smooth'});});
   $('livePanel').addEventListener('click',e=>{
     const group=e.target.closest('[data-live-group]');if(group){switchSection(group.dataset.liveGroup);$('liveMore').open=false;return;}
     const b=e.target.closest('button[data-live-act]');if(b)act(b);

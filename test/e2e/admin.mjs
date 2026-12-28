@@ -12,10 +12,22 @@ const S = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-files-')); // Dateien für 
 
 // ---- Twitch simulieren
 const realFetch = globalThis.fetch; const rewards = []; const sentChat=[]; let subs = []; let n = 0;
+const spotifyPlaylist='J'.repeat(22),spotifyTracks=[];let spotifyPosts=0,spotifyFailPost=false;
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url); if (u.hostname === 'localhost') return realFetch(url, init);
   const ok = (d, s = 200) => new Response(JSON.stringify(d), { status: s });
   const body = init.body && !String(init.body).includes('=') ? JSON.parse(init.body) : null; const m = init.method || 'GET';
+  if(u.hostname==='accounts.spotify.com')return ok({access_token:'spotify-test-access',refresh_token:'spotify-test-refresh',scope:'playlist-read-private playlist-modify-private',expires_in:3600});
+  if(u.hostname==='api.spotify.com'){
+    assert.equal(init.headers.authorization,'Bearer spotify-test-access');
+    if(u.pathname==='/v1/me')return ok({id:'simulator'});
+    if(u.pathname==='/v1/playlists/'+spotifyPlaylist)return ok({id:spotifyPlaylist,name:'Wünsche Test',owner:{id:'simulator'},public:false});
+    if(u.pathname==='/v1/playlists/'+spotifyPlaylist+'/items'){
+      if(m==='POST'){spotifyPosts++;if(spotifyFailPost)return ok({error:'test'},503);spotifyTracks.push(...body.uris);return ok({snapshot_id:'changed'});}
+      return ok({items:spotifyTracks.map(uri=>({item:{uri}})),next:null,total:spotifyTracks.length});
+    }
+    throw Error('Unerwartete Spotify-API '+u.pathname);
+  }
   if (u.host === 'id.twitch.tv') return ok({ access_token: 't', refresh_token: 'r', expires_in: 3600 });
   if (u.pathname.endsWith('/custom_rewards')) {
     if (m === 'GET') return ok({ data: rewards });
@@ -242,16 +254,67 @@ await page.waitForSelector('#liveFavourites [data-live-act=builtin][data-id=musi
 await page.click('#liveFavourites [data-live-act=builtin][data-id=music-song]');
 await page.waitForFunction(()=>document.getElementById('toast').textContent.includes('Erledigt'));
 assert.match(sentChat.at(-1),/Live-Regie Titel/);
+const startscreen=await import(root+'/netlify/lib/overlays/startscreen.mjs');
+await startscreen.updateConfig({minutes:7});await startscreen.stop();
 await page.click('#liveMoreLabel');
 await page.click('#liveCategory-stream');
-await page.waitForSelector('#liveContent [data-live-act=pause-start]');
-// Pausenstart wird separat mit API geprüft; hier muss der Bereich navigierbar sein.
-await page.evaluate(()=>location.hash='#start');
+await page.waitForSelector('#liveContent [data-live-act=start-start]',{timeout:10000});
+assert.match(await page.locator('#liveContent [data-live-act=start-start]').innerText(),/7 Min/);
+await page.click('#liveContent [data-live-act=start-start]');
+await page.waitForSelector('#liveContent [data-live-act=start-stop]');
+const started=await startscreen.getState(); assert.equal(started.active,true);assert.equal(started.until-started.startedAt,7*60_000);
+await page.click('#liveContent [data-live-act=start-extend]');
+await page.waitForFunction(()=>document.querySelector('#toast').textContent.includes('Erledigt'));
+assert.equal((await startscreen.getState()).until-started.until,5*60_000);
+await page.click('#liveContent [data-live-act=start-stop]');
+await page.waitForFunction(()=>!document.querySelector('#liveContent [data-live-act=start-stop]'));
+assert.equal((await startscreen.getState()).active,false);
+await page.click('#liveBackOverview');
+await page.waitForFunction(()=>document.querySelector('#liveCategory-music').getAttribute('aria-pressed')==='true');
+await page.click('#liveBack');
+
 await page.waitForSelector('#livePanel',{state:'hidden'});
 const oldCount=await page.locator('#liveContent button').count();
 assert.equal(oldCount,0,'Live-Regie leert beim Verlassen den DOM');
 await page.setViewportSize({width:1280,height:900});
-ok('Live-Regie: mobile Kacheln, Live-Wünsche, Freigabe/Ablehnung und Favorit lösen echte Aktion aus');
+ok('Live-Regie: mobile Kacheln, Live-Wünsche, Freigabe/Ablehnung, Favorit, Start-Countdown und Zurück-Buttons');
+
+// Spotify-Wunschplaylist: echte Browser-Konfiguration, simuliertes OAuth ohne fremde Seite,
+// und Freigabe mit Rücklesen über die Live-Regie. Keine echten Spotify-Daten.
+process.env.SITE_URL='http://127.0.0.1:8092';
+await page.route(url=>url.hostname==='accounts.spotify.com'&&url.pathname==='/authorize',async route=>{
+  const u=new URL(route.request().url());
+  assert.equal(u.searchParams.get('scope'),'playlist-read-private playlist-modify-private');
+  assert.equal(u.searchParams.get('code_challenge_method'),'S256');
+  const redirect=new URL(u.searchParams.get('redirect_uri'));
+  redirect.searchParams.set('state',u.searchParams.get('state'));redirect.searchParams.set('code','mock-code');
+  await route.fulfill({status:302,headers:{location:redirect.href}});
+});
+await page.goto('http://127.0.0.1:8092/admin/#musik');
+await page.waitForSelector('#loginForm:visible');
+await page.fill('#pw','geheim');await page.click('#loginForm button');await page.waitForSelector('#spotifyClient:visible');
+await page.waitForFunction(()=>document.getElementById('spotifyRedirect').textContent.includes('127.0.0.1:8092'));
+await page.fill('#spotifyClient','f'.repeat(32));await page.fill('#spotifyPlaylist','https://open.spotify.com/playlist/'+spotifyPlaylist);
+await page.click('#spotifySave');await page.waitForFunction(()=>document.getElementById('spotifyStatus').textContent.includes('Gespeichert'));
+await page.click('#spotifyConnect');await page.waitForFunction(()=>document.getElementById('spotifyStatus').textContent.includes('Verbunden · Wünsche Test'));
+await page.setViewportSize({width:390,height:844});await page.evaluate(()=>location.hash='#live');
+const spotifyTrack='S'.repeat(22),spotifyTrack2='V'.repeat(22);
+await music.wishReply({chatter_user_id:'903',chatter_user_name:'Playlist-Wunsch'},'https://open.spotify.com/track/'+spotifyTrack,await getSettings());
+await page.waitForSelector('#liveContent [data-live-act=wish][data-id="'+spotifyTrack+'"][data-value=angenommen]',{timeout:10000});
+await page.click('#liveContent [data-live-act=wish][data-id="'+spotifyTrack+'"][data-value=angenommen]');
+await page.waitForFunction(()=>document.querySelector('#liveContent').innerText.includes('In Spotify-Playlist bestätigt'));
+assert.deepEqual(spotifyTracks,['spotify:track:'+spotifyTrack]);assert.equal(spotifyPosts,1);
+spotifyFailPost=true;await music.wishReply({chatter_user_id:'904',chatter_user_name:'Playlist-Fehler'},'https://open.spotify.com/track/'+spotifyTrack2,await getSettings());
+await page.waitForSelector('#liveContent [data-live-act=wish][data-id="'+spotifyTrack2+'"][data-value=angenommen]',{timeout:10000});
+await page.click('#liveContent [data-live-act=wish][data-id="'+spotifyTrack2+'"][data-value=angenommen]');
+await page.waitForSelector('#liveContent [data-live-act=spotify-sync][data-id="'+spotifyTrack2+'"]');
+assert.equal((await music.listWishes()).find(w=>w.id===spotifyTrack2).status,'angenommen');
+spotifyFailPost=false;
+await page.click('#liveContent [data-live-act=spotify-sync][data-id="'+spotifyTrack2+'"]');
+await page.waitForFunction(()=>document.querySelectorAll('#liveContent .live-sync.live-on').length===2);
+assert.deepEqual(spotifyTracks,['spotify:track:'+spotifyTrack,'spotify:track:'+spotifyTrack2]);assert.equal(spotifyPosts,3);
+await page.setViewportSize({width:1280,height:900});
+ok('Spotify-Wunschplaylist: OAuth-Konfiguration, mobile Freigabe, Rücklesen und erneuter Abgleich bei Fehler');
 
 // 9. Abmelden
 await page.click('#logout'); await page.waitForSelector('#login:visible'); ok('Abmelden zeigt wieder die Anmeldung');

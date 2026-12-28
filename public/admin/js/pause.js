@@ -16,6 +16,7 @@ function render() {
 export async function loadPause() { p = await api('GET', 'pause'); render(); }
 
 export function initPause() {
+  document.addEventListener('admin:tab',e=>{if(e.detail==='pause')loadPause().catch(()=>{});});
   $('pauseStart').addEventListener('click', run(async () => { p = await api('POST', 'pause/start', { text: $('pauseText').value, minutes: $('pauseMin').value }); render(); toast('Pause läuft ✓'); }));
   $('pauseStop').addEventListener('click', run(async () => { p = await api('POST', 'pause/stop', {}); render(); toast('Pause beendet ✓'); }));
 }

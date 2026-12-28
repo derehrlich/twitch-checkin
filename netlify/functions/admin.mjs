@@ -30,6 +30,7 @@ import { levelRoute } from '../lib/admin/level.mjs';
 import { startscreen } from '../lib/admin/startscreen.mjs';
 import { music } from '../lib/admin/music.mjs';
 import { live } from '../lib/admin/live.mjs';
+import { spotify } from '../lib/admin/spotify.mjs';
 
 export const config = { path: '/api/admin/*' };
 
@@ -68,6 +69,7 @@ const ROUTES = {
   startscreen,
   music,
   live,
+  spotify,
 };
 
 export default async (req) => {

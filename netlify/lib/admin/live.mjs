@@ -5,6 +5,7 @@ import { json } from '../kern/http.mjs';
 import { getSettings } from '../kern/settings.mjs';
 import { lookupUser, sendChat, timeoutChatter } from '../kern/twitch.mjs';
 import { listWishes, currentTrack } from '../chat/music.mjs';
+import { decorateWishes, playlistInfo } from '../chat/spotify-playlist.mjs';
 import { listEntries } from '../belohnungen/entrysound.mjs';
 import { getBoard, isActive } from '../belohnungen/soundboard.mjs';
 import { readLog, writeLog } from '../chat/moderation.mjs';
@@ -19,16 +20,16 @@ const fail = (error, status = 400) => json({ error }, status);
 let actions = Promise.resolve();
 const serial = fn => { const next = actions.then(fn, fn); actions = next.catch(() => {}); return next; };
 
-export async function live({ route, method, body }) {
+export async function live({ req, route, method, body }) {
   if (route.length === 1 && method === 'GET') {
     const settings = await getSettings();
     const tokens = await db.get('config/tokens');
-    const [wishes, track, sounds, log, commands, board] = await Promise.all([
-      listWishes(), currentTrack(), listEntries(settings), readLog(), getCommands(), getBoard(),
+    const [wishes, track, sounds, log, commands, board, spotify] = await Promise.all([
+      listWishes().then(decorateWishes), currentTrack(), listEntries(settings), readLog(), getCommands(), getBoard(), playlistInfo(req),
     ]);
     return json({
       connection: { login: tokens?.login ?? null, chat: Boolean(settings.chatEnabled), commands: Boolean(settings.chatCommands), moderation: Boolean(settings.modEnabled), modTest: Boolean(settings.modTestMode) },
-      music: { track, wishes, enabled: Boolean(settings.musicWishEnabled) },
+      music: { track, wishes, enabled: Boolean(settings.musicWishEnabled), spotify },
       entries: sounds.filter(e => e.pending).map(e => ({ id: e.id, name: e.name, pending: { name: e.pending.name, at: e.pending.at }, purchaseAt: e.purchaseAt })),
       log: log.slice(0, 12),
       commands: commands.map(c => ({ id: c.id, name: c.name, enabled: c.enabled, trigger: c.trigger, needsArgs: c.actions.some(a => /\{args\}/.test([a.text,a.title,a.message].join(' '))) })),
