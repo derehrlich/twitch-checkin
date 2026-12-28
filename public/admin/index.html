@@ -615,6 +615,23 @@
       </section>
     </div>
 
+    <div class="tab-panel hidden" data-panel="musik">
+      <section class="card">
+        <h2>Spotify – Gerade läuft</h2>
+        <p>Die Titelanzeige blendet bei einem neuen Spotify-Titel kurz Titel und Interpret ein und verschwindet nach 8 Sekunden. Sie bleibt bei Pause unsichtbar und spielt keinen Ton ab.</p>
+        <p><a class="ghost" href="/spotify-widget.zip" download>Windows-Helfer als ZIP herunterladen</a></p>
+        <ol>
+          <li>ZIP vollständig auf dem OBS-PC entpacken.</li>
+          <li>Spotify Desktop öffnen und einen Titel starten.</li>
+          <li><code>Start_Widget.cmd</code> doppelklicken und das Fenster offen lassen.</li>
+          <li>In <a data-go="obs" href="#obs">OBS-Adressen</a> die URL für „Spotify – Gerade läuft“ kopieren. Browserquelle 600 × 140 Pixel, beliebige Position.</li>
+        </ol>
+        <p class="muted">Die Adresse <code>http://127.0.0.1:8766/</code> funktioniert nur auf dem Streaming-PC, nachdem der lokale Helfer gestartet ist. Die Stadtwache selbst empfängt keine Spotify-Daten und benötigt keinen API-Schlüssel. Für 12 Sekunden Einblendung <code>?seconds=12</code> an die Adresse anhängen (3–30 Sekunden).</p>
+        <p><a href="http://127.0.0.1:8766/?demo=1" target="_blank" rel="noopener noreferrer">Lokale Demo öffnen</a> · <a href="http://127.0.0.1:8766/now-playing.json" target="_blank" rel="noopener noreferrer">Lokale Verbindungsdiagnose</a></p>
+        <p class="muted">Nur Titelanzeige, keine Musikwiedergabe. Die Nutzung von Musik in einem öffentlichen Stream erfordert eine geeignete Wiedergabequelle und die nötigen Rechte.</p>
+      </section>
+    </div>
+
     <div class="tab-panel hidden" data-panel="startscreen">
       <section class="card">
         <h2>Startbildschirm („Gleich geht’s los“)</h2>
