@@ -21,6 +21,7 @@ import * as poll from '../overlays/umfrage.mjs';
 import { meText } from '../zuschauer/meine.mjs';
 import { levelReply } from '../belohnungen/level.mjs';
 import { getPlan, planText } from './plan.mjs';
+import { songReply, wishReply } from './music.mjs';
 import { cancelByUser, confirmByUser, ingameByUser, modCommand, mySeat, sweepOffers, ticketsInfo } from '../belohnungen/tickets.mjs';
 
 const minutesOf = (u) => Object.values(u.sessions ?? {}).reduce((s, x) => s + (x.minutes ?? 0), 0);
@@ -116,6 +117,8 @@ export const BEFEHLE = [
   { id: 'rezept', wort: (s) => s.rezeptCommand, aktiv: (s) => s.rezeptEnabled, run: ({ settings }) => fill(settings.rezeptTemplate, { url: `${siteUrl()}/rezept` }) },
   { id: 'plan', wort: (s) => s.planCommand, aktiv: (s) => s.planCmdEnabled, run: async ({ settings }) => planText(await getPlan(), settings) },
   { id: 'adventure', wort: (s) => s.advCommand, aktiv: (s) => s.advEnabled, run: async ({ e, args, settings }) => (await submitFromTwitch(settings, e, args)).reply },
+  { id: 'music-song', wort: (s) => s.musicSongCommand, aktiv: (s) => s.musicSongEnabled, run: songReply },
+  { id: 'music-wish', wort: (s) => s.musicWishCommand, aktiv: (s) => s.musicWishEnabled, run: ({ e, args, settings }) => wishReply(e, args, settings) },
   { id: 'tickets', wort: (s) => s.ticketsCommand, aktiv: (s) => s.ticketsEnabled, run: ({ settings }) => ticketsInfo(settings) },
   { id: 'platz', wort: (s) => s.ticketSeatCommand, aktiv: (s) => s.ticketsEnabled, run: async ({ e, settings }) => { await sweepOffers(settings); return mySeat(e.chatter_user_id, e.chatter_user_name, settings); } },
   { id: 'absagen', wort: (s) => s.ticketCancelCommand, aktiv: (s) => s.ticketsEnabled, run: ({ e, args, settings }) => cancelByUser(e, args, settings) },

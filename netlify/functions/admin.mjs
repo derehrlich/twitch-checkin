@@ -28,6 +28,7 @@ import { mediakitRoute, statsRoute } from '../lib/admin/statistik.mjs';
 import { umfrageRoute } from '../lib/admin/umfrage.mjs';
 import { levelRoute } from '../lib/admin/level.mjs';
 import { startscreen } from '../lib/admin/startscreen.mjs';
+import { music } from '../lib/admin/music.mjs';
 
 export const config = { path: '/api/admin/*' };
 
@@ -64,6 +65,7 @@ const ROUTES = {
   umfrage: umfrageRoute,
   level: levelRoute,
   startscreen,
+  music,
 };
 
 export default async (req) => {
