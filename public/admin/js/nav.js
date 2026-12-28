@@ -9,7 +9,7 @@ export const NAV = [
   ['Belohnungen', [['soundboard', '🔊', 'Soundboard'], ['einlaufsound', '🎺', 'Einlaufsound'], ['alpakas', '🦙', 'Alpakas'], ['community', '🏆', 'Rangliste'], ['level', '🏗️', 'Dorf-Level'], ['meine', '🙋', 'Meine Stadtwache']]],
   ['Zahlen', [['statistik', '📈', 'Twitch-Statistik'], ['mediakit', '📰', 'Mediakit']]],
   ['Aktionen', [['tickets', '🎟️', 'Events und Tickets'], ['gewinn', '🎁', 'Gewinnspiel'], ['umfrage', '📊', 'Umfragen'], ['feier', '🎂', 'Geburtstagswoche'], ['rad', '🎡', 'Glücksrad'], ['adventure', '🗺️', 'Adventures']]],
-  ['Overlays', [['obs', '🎬', 'OBS-Adressen'], ['startscreen', '⏳', 'Startbildschirm'], ['pause', '☕', 'Pause'], ['kochen', '🍳', 'Kochen'], ['abspann', '📜', 'Abspann und Panel'], ['sport', '🏃', 'Sport']]],
+  ['Overlays', [['obs', '🎬', 'OBS-Adressen'], ['musik', '🎵', 'Musik-Titelanzeige'], ['startscreen', '⏳', 'Startbildschirm'], ['pause', '☕', 'Pause'], ['kochen', '🍳', 'Kochen'], ['abspann', '📜', 'Abspann und Panel'], ['sport', '🏃', 'Sport']]],
   ['Verwaltung', [['medien', '🎵', 'Töne und Bilder'], ['tests', '🧪', 'Tests'], ['system', '⚙️', 'System']]],
 ];
 export const PAGES = NAV.flatMap(([group, items]) => items.map(([id, icon, name]) => ({ id, icon, name, group })));
@@ -24,6 +24,7 @@ const OVERLAYS = [
   ['Sport-Scoreboard', '/sport', '1920 × 1080', 'sport'], ['Countdown', '/countdown', '1920 × 1080', 'feier'],
   ['Glücksrad', '/rad', '1920 × 1080', 'rad'], ['Gewinnspiel-Ziehung', '/gewinn/overlay', '1920 × 1080', 'gewinn'], ['Umfrage', '/umfrage', '1920 × 1080', 'umfrage'], ['Meine Stadtwache (Zuschauer-Seite)', '/meine', 'Browser', 'meine'],
   ['Weihnachten: Girlande oben', '/weihnachten-girlande', '1920 × 144', 'obs'], ['Weihnachten: Schnee unten', '/weihnachten-schnee', '1920 × 104', 'obs'],
+  ['Spotify – Gerade läuft', 'http://127.0.0.1:8766/', '600 × 140', 'musik'],
   ['Mediakit (öffentliche Seite)', '/mediakit', 'Browser', 'mediakit'],
 ];
 
@@ -99,8 +100,10 @@ export function initNav() {
   // Verweise im Text: <a data-go="seite">
   document.addEventListener('click', (e) => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); goTo(a.dataset.go); } });
 
+  // Lokale PC-Overlays haben eine absolute Loopback-Adresse; andere bleiben relativ zur Stadtwache.
+  const overlayAddress = (path) => path.startsWith('http://127.0.0.1:') ? path : location.origin + path;
   $('obsList').innerHTML = '<div style="overflow-x:auto"><table><thead><tr><th>Overlay</th><th>Adresse</th><th>Größe</th><th></th></tr></thead><tbody>'
-    + OVERLAYS.map(([name, path, size, tab]) => `<tr><td><a href="#${tab}" data-go="${tab}">${name}</a></td><td><code>${esc(location.origin + path)}</code></td><td>${size}</td><td><button type="button" class="ghost" data-copy="${esc(location.origin + path)}">Kopieren</button></td></tr>`).join('')
+    + OVERLAYS.map(([name, path, size, tab]) => `<tr><td><a href="#${tab}" data-go="${tab}">${name}</a></td><td><code>${esc(overlayAddress(path))}</code></td><td>${size}</td><td><button type="button" class="ghost" data-copy="${esc(overlayAddress(path))}">Kopieren</button></td></tr>`).join('')
     + '</tbody></table></div>';
   $('obsList').addEventListener('click', (e) => { const b = e.target.closest('[data-copy]'); if (b) navigator.clipboard.writeText(b.dataset.copy).then(() => toast('Kopiert ✓')); });
 

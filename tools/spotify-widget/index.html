@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EhrlichVerwirrt · Jetzt läuft</title>
+<style>
+@font-face{font-family:Jersey15;src:url('Jersey15-Regular.ttf') format('truetype');font-display:swap}
+:root{--gold:#ffd54f;--cream:#ffe5bd;--muted:#e4c9a2;--dark:#1f212d}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent;font-family:Jersey15,monospace}
+#card{position:absolute;left:14px;top:14px;width:calc(100% - 28px);max-width:572px;min-height:110px;display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:15px;padding:13px 22px 14px 14px;background:linear-gradient(112deg,rgba(31,33,45,.985),rgba(25,38,35,.975));border:1px solid #a3713a;border-left:5px solid var(--gold);border-radius:8px;box-shadow:0 6px 18px #090e146d;opacity:0;transform:translateX(-22px);transition:opacity .36s ease,transform .36s ease;pointer-events:none}
+#card.visible{opacity:1;transform:translateX(0)}
+.icon{width:69px;height:69px;background:#302a23;border:1px solid #a3713a;border-radius:6px;display:grid;place-items:center}
+.icon svg{width:43px;height:43px;image-rendering:pixelated}
+.eyebrow{font-size:21px;letter-spacing:1.8px;color:var(--gold);line-height:1;margin:0 0 4px}
+#title,#artist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.07}
+#title{font-size:34px;color:var(--cream)}
+#artist{font-size:25px;color:var(--muted);margin:2px 0 0}
+#demo-label{display:none}
+@media (prefers-reduced-motion:reduce){#card{transition:opacity .2s ease;transform:none}}
+</style></head>
+<body>
+<div id="card" role="status" aria-live="polite">
+<div class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#ffd54f" d="M7 2h2v1h4v2h-4v7H8v2H3v-1H2v-3h1V9h4z"/><path fill="#e1a34b" d="M7 3h2v8H7zM3 11h4v2H3z"/></svg></div>
+<div class="text"><div class="eyebrow">GERADE LÄUFT</div><div id="title"></div><div id="artist"></div></div>
+</div>
+<script>
+(()=> {
+  const params=new URLSearchParams(location.search);
+  const card=document.getElementById('card'), titleEl=document.getElementById('title'), artistEl=document.getElementById('artist');
+  const raw=Number(params.get('seconds')||8); const seconds=Number.isFinite(raw)?Math.min(30,Math.max(3,raw)):8;
+  let previous='', hideTimer, errors=0;
+  function hide(){clearTimeout(hideTimer);card.classList.remove('visible');}
+  function apply(track){
+    const t=typeof track?.title==='string'?track.title.trim():'',a=typeof track?.artist==='string'?track.artist.trim():'';
+    if(!track?.playing||!t){hide();return;}
+    const key=t+'\u001f'+a;
+    if(key===previous)return;
+    previous=key;titleEl.textContent=t;artistEl.textContent=a||'Unbekannter Interpret';artistEl.title=a;titleEl.title=t;
+    clearTimeout(hideTimer);card.classList.add('visible');
+    hideTimer=setTimeout(hide,seconds*1000);
+  }
+  async function poll(){
+    try{
+      const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),3500);let response;try{response=await fetch('/now-playing.json',{cache:'no-store',signal:controller.signal});}finally{clearTimeout(timeout);}
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      const data=await response.json();errors=0;apply(data);
+    }catch(error){if(++errors>=2)hide();}
+    setTimeout(poll,1000);
+  }
+  if(params.get('demo')==='1'){
+    const tracks=[{title:'Laternen am Dorfplatz',artist:'Dorfmusik · Beispiel',playing:true},{title:'Abenteuer im Abendlicht',artist:'EhrlichVerwirrt · Beispiel',playing:true}];
+    let i=0;apply(tracks[i]);setInterval(()=>apply(tracks[++i%tracks.length]),(seconds+4)*1000);
+  }else if(params.get('test')==='1'){window.applyTrack=apply;window.hideTrack=hide;}
+  else poll();
+})();
+</script>
+</body></html>
