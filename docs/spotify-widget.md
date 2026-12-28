@@ -22,15 +22,14 @@ Die Stadtwache stellt lediglich Download, Einrichtung und die OBS-Adresse
 bereit. Der Windows-Helfer nutzt Windows GlobalSystemMediaTransportControls,
 filtert ausschließlich Spotify-Sitzungen und liefert auf Loopback
 (127.0.0.1, Standardport 8766) ein lokales JSON an die Browserquelle.
-Kein Spotify-API-Schlüssel, keine Accountdaten, keine Übermittlung an die
-Stadtwache, keine Portweiterleitung, kein Audiosignal.
+Kein Spotify-API-Schlüssel, keine Accountdaten, keine Portweiterleitung und kein Audiosignal. Optional kann der Nutzer eine eigene Stadtwache für den Chat-Befehl koppeln (siehe unten). Ohne Kopplung wird nichts an die Stadtwache übertragen.
 
 Die lokale Quelle ist bewusst keine URL mit Stadtwache-Host: Spotify läuft
 auf dem Streaming-PC, nicht auf CasaOS. Die anderen OBS-Adressen verwenden
 weiterhin wie zuvor den Stadtwache-Host.
 
 Die Quellen des Helfers liegen unter `tools/spotify-widget/`. Bei Änderungen
-das ZIP ausschließlich aus diesen sieben Dateien neu packen und in
+das ZIP ausschließlich aus den mitgelieferten Programm-, Start-, Schrift- und Anleitungsdateien neu packen und in
 `public/spotify-widget.zip` ersetzen. Die Jersey-15-Schrift ist mit ihrer
 SIL Open Font License beigefügt.
 
@@ -44,3 +43,36 @@ nicht ausgelesen.
 
 Die Anzeige enthält keine Musik und erteilt keine Rechte für öffentliche
 Musikwiedergabe. Quelle und Rechte für den Stream separat prüfen.
+
+## Chat-Befehl und Musikwunschliste (Version 2)
+- Unter **Musik-Titelanzeige → Einstellungen** den Titelbefehl und/oder
+  die Musikwünsche einschalten und speichern. Die globalen Schalter
+  Chat-Befehle und Chatnachrichten müssen ebenfalls an sein.
+- Standardbefehle: `!song` (aktuell spielender Titel und Interpret) und
+  `!songwunsch https://open.spotify.com/track/…` (Wunsch einreichen).
+  Die Befehlswörter lassen sich ändern; nicht mit vorhandenen Befehlen
+  doppelt belegen.
+- Für `!song` einen neuen dedizierten Verbindungsschlüssel im Admin erzeugen,
+  einmal kopieren, im **neuen** ZIP `Chat_Koppeln.cmd` starten und die
+  HTTPS-Hauptadresse der eigenen Stadtwache samt Schlüssel eingeben.
+  Den Schlüssel nicht im Chat veröffentlichen. Er wird lokal per Windows
+  DPAPI verschlüsselt, der Server speichert nur einen Hash. Keine Spotify-
+  oder Admin-Zugangsdaten erforderlich. Danach Helfer neu starten.
+- Der Helfer sendet bei Titelwechsel und spätestens alle 20 Sekunden den
+  aktuellen Titel, Interpret und Wiedergabestatus. Ohne Signal zeigt
+  `!song` nach 60 Sekunden keine veralteten Titel mehr. Es gibt keinen
+  Hörverlauf; Schlüssel und aktuelle Metadaten sind nicht im Backup.
+- Kopplung im Admin widerrufen oder am PC `Chat_Trennen.cmd` ausführen und
+  den Helfer neu starten. Ohne Kopplung ist das lokale Widget unabhängig
+  weiterhin nutzbar.
+- Die Wunschliste benötigt keine Kopplung. Sie nimmt ausschließlich direkte
+  HTTPS-Spotify-Tracklinks auf `open.spotify.com/track/…` an. Intelligente
+  Link-Weiterleitungen und fremde URLs werden nicht geöffnet oder abgefragt.
+  Der Link wird normalisiert; maximal drei offene Wünsche pro Person und
+  200 Einträge insgesamt. Duplikate werden verhindert. Die normale
+  Link-Moderation macht ausschließlich für den aktivierten, gültigen
+  Wunschbefehl eine Ausnahme; andere Moderationsregeln bleiben aktiv.
+- Im Admin kannst du einen Track manuell öffnen, annehmen, als gespielt
+  markieren, ablehnen oder nach Bestätigung entfernen. Keine automatische
+  Musikwiedergabe, keine Änderungen an deinem Spotify-Konto.
+- Einträge der Wunschliste sind Bestandteil des Admin-Backups.

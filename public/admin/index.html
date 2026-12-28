@@ -626,10 +626,25 @@
           <li><code>Start_Widget.cmd</code> doppelklicken und das Fenster offen lassen.</li>
           <li>In <a data-go="obs" href="#obs">OBS-Adressen</a> die URL für „Spotify – Gerade läuft“ kopieren. Browserquelle 600 × 140 Pixel, beliebige Position.</li>
         </ol>
-        <p class="muted">Die Adresse <code>http://127.0.0.1:8766/</code> funktioniert nur auf dem Streaming-PC, nachdem der lokale Helfer gestartet ist. Die Stadtwache selbst empfängt keine Spotify-Daten und benötigt keinen API-Schlüssel. Für 12 Sekunden Einblendung <code>?seconds=12</code> an die Adresse anhängen (3–30 Sekunden).</p>
+        <p class="muted">Die Adresse <code>http://127.0.0.1:8766/</code> funktioniert nur auf dem Streaming-PC, nachdem der lokale Helfer gestartet ist. Das Overlay selbst arbeitet lokal, ohne Spotify-API-Schlüssel. Optional kann der Helfer für den Chat-Befehl ausschließlich den aktuellen Titel-Status an deine Stadtwache senden. Für 12 Sekunden Einblendung <code>?seconds=12</code> an die Adresse anhängen (3–30 Sekunden).</p>
         <p><a href="http://127.0.0.1:8766/?demo=1" target="_blank" rel="noopener noreferrer">Lokale Demo öffnen</a> · <a href="http://127.0.0.1:8766/now-playing.json" target="_blank" rel="noopener noreferrer">Lokale Verbindungsdiagnose</a></p>
         <p class="muted">Nur Titelanzeige, keine Musikwiedergabe. Die Nutzung von Musik in einem öffentlichen Stream erfordert eine geeignete Wiedergabequelle und die nötigen Rechte.</p>
       </section>
+      <section class="card">
+        <h2>Chat-Befehl · Jetzt läuft</h2>
+        <p>Aktiviere unten den Titelbefehl, speichere und kopiere bei Bedarf einen neuen Verbindungsschlüssel. Starte im entpackten Helfer <code>Chat_Koppeln.cmd</code>, gib die HTTPS-Adresse deiner Stadtwache und den Schlüssel ein und starte den Helfer neu. Danach meldet <code>!song</code> den aktuellen Titel im Chat.</p>
+        <p class="muted">Der Schlüssel ist kein Spotify- oder Admin-Passwort. Er kann nur Titeldaten senden und ist widerrufbar. Die Stadtwache besitzt keinen Zugriff auf deine Spotify-Wiedergabe.</p>
+        <p id="musicPairState" class="muted"></p><p id="musicTrackState"></p>
+        <div class="row"><button id="musicPairCreate" type="button" class="ghost">Neuen Schlüssel erstellen</button><button id="musicPairRevoke" type="button" class="ghost">Kopplung widerrufen</button><button id="musicRefresh" type="button" class="ghost">Aktualisieren</button></div>
+        <div id="musicTokenBox" class="hidden"><label for="musicToken">Einmaliger Verbindungsschlüssel (geheim halten)</label><div class="row"><input id="musicToken" type="password" readonly autocomplete="off"><button id="musicTokenCopy" type="button" class="ghost">Kopieren</button><button id="musicTokenHide" type="button" class="ghost">Schließen</button></div></div>
+      </section>
+      <section class="card">
+        <h2>Musikwunschliste</h2>
+        <p>Mit <code>!songwunsch https://open.spotify.com/track/…</code> können Zuschauer einen Wunsch einreichen, sobald du die Funktion unten freischaltest. Du entscheidest selbst, ob und wann du ihn spielst. Die Liste lädt keine Musik und startet keine Wiedergabe.</p>
+        <p id="musicWishCount" class="muted"></p><div id="musicWishes"></div>
+      </section>
+      <h2 class="part">Einstellungen und Befehle</h2>
+      <div data-schema="musik" class="folds"></div>
     </div>
 
     <div class="tab-panel hidden" data-panel="startscreen">

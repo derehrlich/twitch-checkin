@@ -2266,7 +2266,7 @@ await test('Chat-Befehle: eine Liste, ausgeschaltete reagieren nicht, Zuschauer 
   const { BEFEHLE, findeBefehl } = await import('../netlify/lib/chat/befehle.mjs');
   await admin(adminReq('PUT', 'settings', { chatEnabled: true, chatCommands: true, soEnabled: true, quoteEnabled: false, communityEnabled: false, commandCooldown: 60 }, cookie));
   const s = await getSettings();
-  assert.deepEqual(BEFEHLE.map((b) => b.id), ['streak', 'top', 'verknuepfen', 'rangliste', 'so', 'quote', 'addquote', 'delquote', 'permit', 'geburtstag', 'pause', 'pauseende', 'umfrage', 'umfrageende', 'meine', 'level', 'discord', 'rezept', 'plan', 'adventure', 'tickets', 'platz', 'absagen', 'dabei', 'steam', 'ticketadd', 'ticketremove']);
+  assert.deepEqual(BEFEHLE.map((b) => b.id), ['streak', 'top', 'verknuepfen', 'rangliste', 'so', 'quote', 'addquote', 'delquote', 'permit', 'geburtstag', 'pause', 'pauseende', 'umfrage', 'umfrageende', 'meine', 'level', 'discord', 'rezept', 'plan', 'adventure', 'music-song', 'music-wish', 'tickets', 'platz', 'absagen', 'dabei', 'steam', 'ticketadd', 'ticketremove']);
   assert.equal(findeBefehl('!quote', s), undefined, 'Zitate aus');
   assert.equal(findeBefehl('!verknuepfen', s), undefined, 'Community aus');
   assert.equal(findeBefehl('!so', s).id, 'so');
@@ -4250,6 +4250,79 @@ await test('Party-Szene: Soundboard-Eintrag spielt Sound, startet Party mit Län
     await admin(adminReq('PUT', 'settings', { lichtEnabled: false, lichtRewardsEnabled: false }, cookie));
     await admin(adminReq('POST', 'setup', {}, cookie));
     await db.delete(lr.LOCK_KEY);
+  }
+});
+
+
+await test('Musik: sichere Kopplung, Titelbefehl, veraltete Daten, Wunschliste und enge Linkausnahme', async () => {
+  const music = await import('../netlify/lib/chat/music.mjs');
+  const endpoint = (await import('../netlify/functions/music-state.mjs')).default;
+  const { fuehreAus, findeBefehl } = await import('../netlify/lib/chat/befehle.mjs');
+  const { moderate } = await import('../netlify/lib/chat/moderation.mjs');
+  const { buildBackup } = await import('../netlify/lib/admin/backup.mjs');
+  const { DEFAULTS } = await import('../netlify/lib/kern/settings.mjs');
+  const old = await db.get('config/settings');
+  const put = async body => admin(adminReq('PUT', 'settings', body, cookie));
+  const msg = (text, id='901') => ({ broadcaster_user_id:'999', chatter_user_id:id, chatter_user_name:'Musikfan', badges:[], message_id:crypto.randomUUID(), message:{text} });
+  const a = 'A'.repeat(22), b = 'B'.repeat(22), c = 'C'.repeat(22), d = 'D'.repeat(22);
+  const link = id => 'https://open.spotify.com/track/' + id;
+  const post = (token, body) => endpoint(new Request(BASE+'/api/music-state', { method:'POST', headers:{ 'content-type':'application/json', authorization:'Bearer '+token }, body:JSON.stringify(body) }));
+  try {
+    assert.equal(DEFAULTS.musicSongEnabled, false);
+    assert.equal(DEFAULTS.musicWishEnabled, false);
+    assert.equal(findeBefehl('!song', DEFAULTS), undefined);
+    assert.equal((await admin(adminReq('GET','music'))).status,401);
+    assert.equal((await admin(adminReq('POST','music/pair',{}))).status,401);
+    const pairing = await (await admin(adminReq('POST','music/pair',{},cookie))).json();
+    assert.match(pairing.token,/^[a-f0-9]{64}$/);
+    const secret = await db.get('music-private/pair');
+    assert.ok(secret.hash && secret.hash!==pairing.token);
+    await put({ musicSongEnabled:false });
+    assert.equal((await post(pairing.token,{title:'Beispiel',artist:'Test',playing:true})).status,403);
+    await put({ musicSongEnabled:true,musicWishEnabled:true,chatEnabled:true,chatCommands:true,commandCooldown:0,modEnabled:true,modTestMode:true,modLinks:true,modCaps:true,modWords:'verboten',modRepeat:false,modTrustVisits:0,modLinkAllow:'' });
+    const good = {title:'Laternen am Dorfplatz',artist:'Test-Interpret',playing:true};
+    assert.equal((await post('f'.repeat(64),good)).status,401);
+    assert.equal((await post(pairing.token,{...good,playing:'true'})).status,400);
+    assert.equal((await post(pairing.token,good)).status,200);
+    const view=await (await admin(adminReq('GET','music',null,cookie))).json();
+    assert.equal(view.paired,true);assert.equal(view.current.title,good.title);
+    assert.ok(!JSON.stringify(view).includes(pairing.token));
+    assert.match((await fuehreAus(msg('!song'),'!song',await getSettings())).reply,/Laternen am Dorfplatz – Test-Interpret/);
+    await music.publishTrack(pairing.token,good,Date.now()-61_000);
+    assert.match(await music.songReply(),/kein Titel/);
+    assert.equal((await post(pairing.token,{title:'A',artist:'B',playing:false})).status,200);
+    assert.match(await music.songReply(),/kein Titel/);
+    const next = await (await admin(adminReq('POST','music/pair',{},cookie))).json();
+    assert.notEqual(next.token,pairing.token);
+    assert.equal((await post(pairing.token,good)).status,401);
+    assert.equal((await post(next.token,good)).status,200);
+    assert.ok(music.parseSpotifyTrack(link(a)+'?si=example'));
+    assert.equal(music.parseSpotifyTrack('https://open.spotify.com/intl-de/track/'+a+'?si=example').url,link(a));
+    for (const bad of ['https://evil.test/track/'+a,'https://open.spotify.com.evil.test/track/'+a,'https://open.spotify.com@evil.test/track/'+a,'http://open.spotify.com/track/'+a,'https://open.spotify.com/playlist/'+a,'https://spotify.link/abc',link(a)+' https://evil.test','https://open.spotify.com/track/kurz']) assert.equal(music.parseSpotifyTrack(bad),null,bad);
+    let s=await getSettings();
+    assert.equal(await moderate(msg('!songwunsch '+link(a)),s),null,'validierter Wunsch ist vom Linkfilter ausgenommen');
+    assert.equal((await moderate(msg(link(a)),s)).rule,'link','Spotify-Link ohne Befehl bleibt geblockt');
+    assert.equal((await moderate(msg('!songwunsch '+link(a)+' https://evil.test'),s)).rule,'link','zweiter Link bleibt geblockt');
+    assert.equal((await moderate(msg('!songwunsch '+link(a)),{...s,musicWishEnabled:false})).rule,'link','inaktiver Befehl bleibt geblockt');
+    const wish = async (id,uid='901')=>fuehreAus(msg('!songwunsch '+link(id),uid),'!songwunsch '+link(id),await getSettings());
+    assert.match((await wish(a)).reply,/aufgenommen/);
+    assert.match((await wish(a,'902')).reply,/schon auf/);
+    assert.match((await wish(b)).reply,/aufgenommen/);
+    assert.match((await wish(c)).reply,/aufgenommen/);
+    assert.match((await wish(d)).reply,/3 offene/);
+    assert.equal((await admin(adminReq('PUT','music/wish/'+a,{status:'gespielt'}))).status,401);
+    assert.equal((await admin(adminReq('PUT','music/wish/'+a,{status:'gespielt'},cookie))).status,200);
+    assert.match((await wish(d)).reply,/aufgenommen/);
+    const backup = await buildBackup(false);
+    assert.ok(backup.entries['music/wish/'+a]);
+    assert.ok(!Object.keys(backup.entries).some(k=>k.startsWith('music-private/')));
+    assert.equal((await admin(adminReq('DELETE','music/pair',{},cookie))).status,200);
+    assert.equal((await post(next.token,good)).status,401);
+    assert.match(await music.songReply(),/kein Titel/);
+  } finally {
+    await music.revokePair();
+    for(const entry of await music.listWishes()) await music.removeWish(entry.id);
+    await db.set('config/settings',old??{});
   }
 });
 

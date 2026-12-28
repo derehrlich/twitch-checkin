@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import { db } from '../kern/store.mjs';
 import { deleteChatMessage, sendChat, timeoutChatter } from '../kern/twitch.mjs';
 import { fill } from '../zuschauer/checkin.mjs';
+import { isWishMessage } from './music.mjs';
 
 export const LOG_MAX = 100;
 export const PERMIT_SECONDS = 60;
@@ -105,8 +106,10 @@ async function violation(e, text, settings, now) {
   const trusted = TRUSTED.some((b) => badges.has(b)) || (await trustedViewer(e, settings));
   if (settings.modWords && badWord(text, settings)) return 'word';
   if (trusted) return null;
-  if (settings.modLinks && badLinks(text, settings).length && !(await permitted(e, now))) return 'link';
-  if (settings.modCaps && tooManyCaps(text, settings)) return 'caps';
+  // Ausschließlich der freigeschaltete Wunschbefehl mit genau einem gültigen Spotify-Tracklink ist eine Ausnahme.
+  const wish = isWishMessage(text, settings);
+  if (settings.modLinks && !wish && badLinks(text, settings).length && !(await permitted(e, now))) return 'link';
+  if (settings.modCaps && tooManyCaps(wish ? text.split(/\s+/)[0] : text, settings)) return 'caps';
   if (settings.modEmotes && emoteCount(e) > settings.modEmoteMax) return 'emotes';
   if (settings.modRepeat) {
     const key = `modlast/${e.chatter_user_id}`;

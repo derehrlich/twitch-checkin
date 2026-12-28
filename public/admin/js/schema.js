@@ -401,6 +401,17 @@ export const SCHEMA = {
     ] },
   ],
 
+  musik: [
+    { title: 'Aktueller Titel im Chat', hint: 'Nur aktiv, wenn Chat-Befehle und Chatnachrichten allgemein eingeschaltet sind. Der gekoppelte Windows-Helfer sendet Titel und Interpret an die Stadtwache.', items: [
+      c('musicSongEnabled', false, 'Titelbefehl einschalten'),
+      t('musicSongCommand', '!song', 'Befehl für den aktuellen Titel', { maxlength: 26, kind: 'command', placeholder: '!song' }),
+    ] },
+    { title: 'Musikwunschliste', hint: 'Zuschauer können einen direkten HTTPS-Spotify-Tracklink einreichen. Höchstens 3 offene Wünsche pro Person und 200 Einträge insgesamt. Kein automatisches Abspielen. Der normale Linkfilter lässt ausschließlich gültige Links dieses aktivierten Befehls durch.', items: [
+      c('musicWishEnabled', false, 'Musikwünsche erlauben'),
+      t('musicWishCommand', '!songwunsch', 'Befehl für Musikwünsche', { maxlength: 26, kind: 'command', placeholder: '!songwunsch' }),
+    ] },
+  ],
+
   statistik: [
     { title: 'Twitch-Statistik', hint: 'Die Stadtwache fragt jede Minute bei Twitch nach, ob du live bist, und merkt sich dann die Zuschauerzahl, dazu Follower und Abos. Die Zahlen stehen nur hier im Admin und, wenn du es veröffentlichst, als Kennzahlen im Mediakit. Es wird nichts in den Chat geschrieben.', items: [
       c('statsEnabled', false, 'Zuschauer, Follower und Abos messen'),

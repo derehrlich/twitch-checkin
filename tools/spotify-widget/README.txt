@@ -3,7 +3,8 @@ EHRLICHVERWIRRT | SPOTIFY-TITELANZEIGE
 Voraussetzung: Windows 10 (ab 1809) oder Windows 11 und Spotify Desktop.
 Das Widget liest ausschliesslich Titel/Interpret/Wiedergabestatus der
 lokalen Spotify-Mediensitzung. Es greift weder auf Audio noch auf den
-Spotify-Account zu, benoetigt keinen API-Key und sendet nichts ins Internet.
+Spotify-Account zu und benoetigt keinen API-Key. Ohne optionale
+Chat-Kopplung bleibt alles lokal.
 
 1. ZIP vollstaendig entpacken (nicht aus dem ZIP starten).
 2. Spotify Desktop auf dem Streaming-PC oeffnen und einen Titel abspielen.
@@ -41,3 +42,22 @@ Hinweis: Nur Titelanzeige, keine Musiklizenz. Spotify selbst ist fuer die
 private Nutzung vorgesehen; fuer oeffentlich ausgestrahlte Musik muessen
 die Rechte und die erlaubte Wiedergabequelle separat geklaert sein.
 Jersey 15 Schrift unter SIL Open Font License (beiliegend).
+
+OPTIONAL: !song UND MUSIKWUENSCHE (STADTWACHE)
+================================================
+1. In der Stadtwache unter Musik-Titelanzeige den Titelbefehl einschalten,
+   speichern und einen neuen Verbindungsschluessel erzeugen/kopieren.
+2. Chat_Koppeln.cmd aus dem entpackten Ordner starten.
+3. HTTPS-Hauptadresse deiner Stadtwache und den Schluessel eingeben.
+   Nicht ins Chatfenster schreiben! Der Schluessel ist nur fuer Titeldaten
+   gedacht und wird im Windows-Benutzerprofil mit DPAPI verschluesselt.
+4. Start_Widget.cmd neu starten. Unter Musik-Titelanzeige auf Aktualisieren
+   klicken und !song im Chat testen.
+Der Helfer sendet bei Aenderung oder spaetestens nach 20 Sekunden
+nur Titel, Interpret und Wiedergabestatus an die eigene Stadtwache.
+Der lokale Browser bleibt auch bei Verbindungsfehlern nutzbar.
+Anhalten: Helfer schliessen oder Chat_Trennen.cmd ausfuehren und
+Helfer neu starten. Zusaetzlich kannst du den Schluessel im Admin widerrufen.
+Musikwunschliste: in der Stadtwache einschalten; benoetigt keine Kopplung.
+!songwunsch https://open.spotify.com/track/... (nur direkter Tracklink)
+Die Wuensche werden moderiert, nicht automatisch abgespielt.
