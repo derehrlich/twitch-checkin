@@ -256,3 +256,15 @@ Zwei Stile: **Overlay und Abspann** (Stream-Grafiken) nutzen den Holz-Look aus `
 - **Twitch-Token** liegen in Netlify Blobs. Der Zugriff darauf ist nur über die Functions möglich.
 - **Tests**: `npm test` spielt Webhook, Zählung, Duplikate, Overlay und Admin-Rechte mit simulierter Twitch-API durch.
 - **Lokal** läuft das Ganze mit `npx netlify dev`. Dafür muss in der Twitch-App zusätzlich `http://localhost:8888/api/auth/callback` als Redirect URL stehen. Webhooks von Twitch erreichen deinen Rechner dabei nicht.
+
+### Live-Regie auf dem Handy
+
+Im Admin-Menü **Live-Regie** öffnen (Direktlink: `/admin/#live`). Die Seite ist nur über den bestehenden Admin-Login erreichbar. Sie fragt im sichtbaren Browser alle fünf Sekunden nach und erneuert die Kacheln ohne Seitenreload. Beim Verlassen des Reiters oder bei verborgenem Browser wird die Aktualisierung pausiert. Das normale Admin-Menü bleibt für Einrichtung, Tests, Statistik und Detailverwaltung bestehen.
+
+- **Musik:** aktueller Titel des gekoppelten Windows-Helfers, neue Wünsche sowie Annehmen, Ablehnen oder als gespielt markieren. Die Freigabe ändert nur den Status, sie fügt noch keinen Titel zu Spotify hinzu und startet keine Wiedergabe.
+- **Commands:** eigene aktivierte Befehle tatsächlich auslösen, einzeln aktivieren/deaktivieren; ausgewählte eingebaute Befehle (z. B. Song, Streamplan und Shoutout) auslösen. Über „☆ Anheften“ werden Favoriten im jeweiligen Browser gespeichert.
+- **Moderation:** jüngste automatische und manuelle Ereignisse, temporäre Linkfreigabe und explizit bestätigter Timeout. Ein manueller Timeout wird wirklich an Twitch geschickt, auch wenn die automatische Moderation im Testmodus ist. Fehlende Twitch-Berechtigungen verhindern die Aktion.
+- **Sounds:** offene Einlaufsounds nur auf dem Gerät anhören, freigeben, ablehnen oder ggf. den Kauf erstatten; aktive Soundboard-Töne im Stream auslösen.
+- Weitere Bereiche: Pause und Startbildschirm, Umfragen, Gewinnspiel-Teilnahme/Ziehung, Event-Anwesenheit, Glücksrad, Raids/Shoutouts und Adventure-Übernahme aufs Glücksrad. Die großen Kacheln führen bei Bedarf in die zugehörigen Detailseiten.
+
+Die Live-Regie startet keine Stream-Szene in OBS: Overlays müssen zuvor wie bisher in OBS als Browserquellen eingerichtet sein. Es werden keine Live-Aktionen automatisch ausgeführt.

@@ -43,7 +43,19 @@
 
     <div id="pageHead" class="page-head"><span id="pageIcon" aria-hidden="true"></span><h2 id="pageTitle"></h2></div>
 
+    <div class="tab-panel hidden" data-panel="live" id="livePanel">
+      <section class="live-banner" aria-label="Live-Status">
+        <div><span class="live-connection" id="liveConnection">Lädt …</span><span class="live-status" id="liveStatus" role="status">Lädt …</span></div>
+        <div class="live-now"><span aria-hidden="true">♫</span><strong id="liveSong">Lädt …</strong></div>
+      </section>
+      <section class="live-favourites hidden" id="liveFavWrap"><h2>★ Favoriten</h2><div class="live-grid" id="liveFavourites"></div></section>
+      <nav class="live-categories live-primary" id="liveCategories" aria-label="Live-Regie Hauptbereiche"></nav>
+      <details class="live-more" id="liveMore"><summary id="liveMoreLabel">Weitere Live-Bereiche (7)</summary><nav class="live-categories" id="liveMoreCategories" aria-label="Weitere Live-Regie Bereiche"></nav></details>
+      <div id="liveContent" class="live-content"><p class="muted">Lädt …</p></div>
+    </div>
+
     <div class="tab-panel" data-panel="start">
+      <section class="card"><a class="tile" href="#live" data-go="live"><span class="tile-head">🎛️ Für den laufenden Stream</span><b>Live-Regie öffnen</b><span class="muted">Musik, Commands, Moderation, Freigaben und Stream-Aktionen.</span></a></section>
       <section class="card">
         <h2>Das wartet auf dich</h2>
         <div id="dashTodo"><p class="muted">Lädt …</p></div>

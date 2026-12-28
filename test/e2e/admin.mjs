@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../.
 const S = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-files-')); // Dateien für die Uploads
 
 // ---- Twitch simulieren
-const realFetch = globalThis.fetch; const rewards = []; let subs = []; let n = 0;
+const realFetch = globalThis.fetch; const rewards = []; const sentChat=[]; let subs = []; let n = 0;
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url); if (u.hostname === 'localhost') return realFetch(url, init);
   const ok = (d, s = 200) => new Response(JSON.stringify(d), { status: s });
@@ -28,7 +28,7 @@ globalThis.fetch = async (url, init = {}) => {
     if (m === 'DELETE') { subs = subs.filter((x) => x.id !== u.searchParams.get('id')); return ok({}); }
     const s = { id: 's' + ++n, status: 'enabled', condition: body.condition, transport: body.transport }; subs.push(s); return ok({ data: [s] });
   }
-  if (u.pathname.endsWith('/chat/messages')) return ok({ data: [{ is_sent: true }] });
+  if (u.pathname.endsWith('/chat/messages')) { sentChat.push(body.message); return ok({ data: [{ is_sent: true }] }); }
   if (u.pathname.endsWith('/helix/users')) { const login = u.searchParams.get('login'); return ok({ data: login === 'zweite' ? [{ id: '202', login, display_name: 'Zweite' }] : login ? [{ id: '201', login, display_name: 'RaiderIn' }] : [] }); }
   return ok({ data: [] });
 };
@@ -57,7 +57,7 @@ const srv = http.createServer(async (q, r) => {
   fs.readFile(path.join(root, 'public', p), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[p.split('.').pop()] ?? 'application/octet-stream'); r.end(d); });
 }).listen(8092);
 
-const b = await chromium.launch(); const page = await b.newPage({ viewport: { width: 1280, height: 900 } });
+const b = await chromium.launch(process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE, args:['--no-sandbox'] } : {}); const page = await b.newPage({ viewport: { width: 1280, height: 900 } });
 const errs = []; page.on('pageerror', (e) => errs.push('pageerror: ' + e.message)); page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('401')) errs.push('console: ' + m.text()); });
 let step = 0; const ok = (m) => console.log(`✓ ${++step}. ${m}`);
 const toastText = async () => (await page.locator('#toast').textContent()) ?? '';
@@ -71,7 +71,7 @@ await page.fill('#pw', 'geheim'); await page.click('#loginForm button');
 await page.waitForSelector('#app:visible'); ok('Anmeldung klappt');
 
 // 2. Reiter
-assert.equal(await page.locator('.tabs button[data-tab]').count(), 31);
+assert.equal(await page.locator('.tabs button[data-tab]').count(), 33);
 // Einstellungen stehen in zugeklappten Karten: für den Test alle aufklappen
 const openFolds = () => page.evaluate(() => document.querySelectorAll('details.fold').forEach((d) => { d.open = true; }));
 const go = async (tab) => { await page.click(`.tabs button[data-tab="${tab}"]`); await openFolds(); };
@@ -80,7 +80,7 @@ assert.deepEqual(await visiblePanels(), ['start']);
 await page.waitForFunction(() => document.querySelectorAll('#checks .check').length >= 5);
 const checks = await page.locator('#checks').innerText(); assert.match(checks, /Mit Twitch verbunden als streamerin/);
 assert.match(await page.inputValue('#overlayUrl'), /\/overlay$/); ok('Start: Status und OBS-Adresse');
-for (const tab of ['zuschauer', 'ereignisse', 'raids', 'commands', 'chat', 'moderation', 'soundboard', 'einlaufsound', 'gewinn', 'feier', 'rad', 'obs', 'abspann', 'statistik', 'mediakit', 'umfrage', 'level', 'meine', 'medien', 'tests', 'system']) {
+for (const tab of ['live','zuschauer', 'ereignisse', 'raids', 'commands', 'chat', 'moderation', 'soundboard', 'einlaufsound', 'gewinn', 'feier', 'rad', 'obs', 'abspann', 'statistik', 'mediakit', 'umfrage', 'level', 'meine', 'medien', 'tests', 'system']) {
   await page.click(`.tabs button[data-tab="${tab}"]`); assert.deepEqual(await visiblePanels(), [tab]); assert.equal(await page.evaluate(() => location.hash), '#' + tab);
 }
 ok('alle Reiter schalten um und setzen die Adresse (#reiter)');
@@ -206,6 +206,52 @@ assert.equal(streamsCsv.suggestedFilename(), 'stadtwache-streams-2030-01-01-bis-
 const [raidsCsv] = await Promise.all([page.waitForEvent('download'), page.click('[data-panel="statistik"] a[href="/api/admin/raids/export"]')]);
 assert.equal(raidsCsv.suggestedFilename(), 'stadtwache-raids-gesamt.csv');
 assert.ok(await page.isVisible('#stExport')); ok('Statistik: Tabelle wird heruntergeladen, die Seite bleibt offen');
+
+// Live-Regie auf dem Handy: echter Admin-Snapshot, neue Wünsche ohne Seitenreload,
+ // Aktionen im Dateispeicher und an simulierter Twitch-API; kein Produktionszugriff.
+const music=await import(root+'/netlify/lib/chat/music.mjs');
+const {saveSettings,getSettings}=await import(root+'/netlify/lib/kern/settings.mjs');
+await saveSettings({musicWishEnabled:true,musicSongEnabled:true,chatEnabled:true,chatCommands:true});
+const pairing=await music.makePair();await music.publishTrack(pairing,{title:'Live-Regie Titel',artist:'Künstler',playing:true});
+await page.setViewportSize({width:390,height:844});
+await page.evaluate(()=>location.hash='#live');
+await page.waitForFunction(()=>document.querySelector('#liveSong').textContent.includes('Live-Regie Titel'));
+assert.equal(await page.locator('#livePanel button[data-live-group]').count(),11);
+assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+assert.ok((await page.locator('#liveCategory-music').boundingBox()).height>=80);
+const track='Q'.repeat(22), track2='R'.repeat(22);
+await music.wishReply({chatter_user_id:'901',chatter_user_name:'Nach Live-Start'},'https://open.spotify.com/track/'+track,await getSettings());
+await page.waitForSelector('#liveContent [data-live-act=wish][data-value=angenommen]',{timeout:10000});
+assert.match(await page.locator('#liveContent').innerText(),/Nach Live-Start/);
+if(process.env.LIVE_SCREENSHOT)await page.screenshot({path:process.env.LIVE_SCREENSHOT,fullPage:true});
+await page.click('#liveContent [data-live-act=wish][data-value=angenommen]');
+await page.waitForSelector('#liveContent [data-live-act=wish][data-value=gespielt]');
+assert.equal((await music.listWishes()).find(w=>w.id===track).status,'angenommen');
+await page.click('#liveContent [data-live-act=wish][data-value=gespielt]');
+await page.waitForFunction(()=>document.querySelector('#liveContent').innerText.includes('Noch keine angenommenen Wünsche'));
+assert.equal((await music.listWishes()).find(w=>w.id===track).status,'gespielt');
+await music.wishReply({chatter_user_id:'902',chatter_user_name:'Zweiter Wunsch'},'https://open.spotify.com/track/'+track2,await getSettings());
+await page.waitForSelector('#liveContent [data-live-act=wish][data-value=abgelehnt]',{timeout:10000});
+await page.click('#liveContent [data-live-act=wish][data-value=abgelehnt]');
+await page.waitForFunction(()=>document.querySelector('#liveContent').innerText.includes('Keine offenen Wünsche'));
+assert.equal((await music.listWishes()).find(w=>w.id===track2).status,'abgelehnt');
+await page.click('#liveCategory-commands');
+await page.waitForSelector('#liveContent [data-live-act=builtin][data-id=music-song]');
+await page.click('#liveContent [data-live-act=fav][data-id="builtin:music-song"]');
+await page.waitForSelector('#liveFavourites [data-live-act=builtin][data-id=music-song]');
+await page.click('#liveFavourites [data-live-act=builtin][data-id=music-song]');
+await page.waitForFunction(()=>document.getElementById('toast').textContent.includes('Erledigt'));
+assert.match(sentChat.at(-1),/Live-Regie Titel/);
+await page.click('#liveMoreLabel');
+await page.click('#liveCategory-stream');
+await page.waitForSelector('#liveContent [data-live-act=pause-start]');
+// Pausenstart wird separat mit API geprüft; hier muss der Bereich navigierbar sein.
+await page.evaluate(()=>location.hash='#start');
+await page.waitForSelector('#livePanel',{state:'hidden'});
+const oldCount=await page.locator('#liveContent button').count();
+assert.equal(oldCount,0,'Live-Regie leert beim Verlassen den DOM');
+await page.setViewportSize({width:1280,height:900});
+ok('Live-Regie: mobile Kacheln, Live-Wünsche, Freigabe/Ablehnung und Favorit lösen echte Aktion aus');
 
 // 9. Abmelden
 await page.click('#logout'); await page.waitForSelector('#login:visible'); ok('Abmelden zeigt wieder die Anmeldung');

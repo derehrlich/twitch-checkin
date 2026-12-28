@@ -114,14 +114,23 @@ export async function runActions(cmd, ctx, settings) {
   const board = cmd.actions.some((a) => a.type === 'sound') ? await getBoard() : [];
   for (const a of cmd.actions) {
     try {
-      if (a.type === 'chat') { if (settings.chatEnabled) await sendChat(fill(a.text, vars)); }
+      if (a.type === 'chat') { if (settings.chatEnabled) await sendChat(fill(a.text, vars), { strict: ctx.strict }); }
       else if (a.type === 'alert') await pushOverlay({ type: 'alert', kind: 'command', user: vars.user, title: fill(a.title, vars), message: fill(a.message, vars) });
       else if (a.type === 'sound') {
         const entry = board.find((x) => x.id === a.soundId);
+        if (ctx.strict && (!entry || !isActive(entry))) throw new Error('Sound ist nicht verfügbar');
         if (entry && isActive({ ...entry, enabled: true })) await pushOverlay({ type: 'sound', id: entry.id, user: vars.user, title: entry.title, volume: entry.volume, src: `/api/soundboard?id=${entry.id}&v=${entry.soundVersion}` });
       }
-    } catch (err) { console.warn(`Command ${cmd.name}: Aktion ${a.type} fehlgeschlagen:`, err.message); }
+    } catch (err) { if (ctx.strict) throw err; console.warn(`Command ${cmd.name}: Aktion ${a.type} fehlgeschlagen:`, err.message); }
   }
+}
+
+// Live-Regie: echte Ausführung statt Testdaten, mit derselben Abklingzeit wie Chat-Befehle.
+export async function runManualCommand(cmd, ctx, settings, now = Date.now()) {
+  const key = cmd.trigger.type === 'timer' ? `timer-${cmd.id}` : `cmd-${cmd.id}`;
+  if (await cooling(key, Math.max(2, cmd.cooldown || 0), now)) return { cooldown: true };
+  await runActions(cmd, { ...ctx, strict: true }, settings);
+  return { ok: true };
 }
 
 // ---------- Chat: Befehle und Stichwörter ----------

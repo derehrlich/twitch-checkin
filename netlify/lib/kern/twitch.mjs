@@ -58,9 +58,10 @@ export async function helix(method, endpoint, { query, body, as = 'user' } = {})
   return raw ? JSON.parse(raw) : {};
 }
 
-export async function sendChat(message) {
+export async function sendChat(message, { strict = false } = {}) {
   const { user_id } = await userToken();
-  await helix('POST', 'chat/messages', { body: { broadcaster_id: user_id, sender_id: user_id, message: message.slice(0, 500) } });
+  const response=await helix('POST', 'chat/messages', { body: { broadcaster_id: user_id, sender_id: user_id, message: message.slice(0, 500) } });
+  if(strict && response.data?.[0]?.is_sent !== true) throw new Error('Twitch hat die Chat-Nachricht nicht bestätigt.');
 }
 
 // Moderation: Nachricht löschen und Zuschauer für eine Zeit stummschalten (Timeout). Der Bot handelt als Kanalinhaber.

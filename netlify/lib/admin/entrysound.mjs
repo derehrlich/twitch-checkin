@@ -46,7 +46,7 @@ export async function entrysound({ route, method, body }) {
     const file = await db.get(pendingKey(id));
     return file ? json(file) : json({ error: 'Keine Datei zur Prüfung' }, 404);
   }
-  if (route[2] === 'approve' && method === 'POST') return done(await approve(id, settings));
-  if (route[2] === 'reject' && method === 'POST') return done(await reject(id, settings, { reason: body.reason, refund: body.refund === true }));
+  if (route[2] === 'approve' && method === 'POST') return done(await approve(id, settings, new Date(), body.expectedAt));
+  if (route[2] === 'reject' && method === 'POST') return done(await reject(id, settings, { reason: body.reason, refund: body.refund === true, expectedAt: body.expectedAt }));
   if (route.length === 2 && method === 'DELETE') return done(await remove(id));
 }

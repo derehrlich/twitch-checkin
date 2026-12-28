@@ -4326,5 +4326,54 @@ await test('Musik: sichere Kopplung, Titelbefehl, veraltete Daten, Wunschliste u
   }
 });
 
+await test('Live-Regie: geschützter, lokal lesender Snapshot, echte Commands, Wunschkonflikt und bestätigter Timeout', async () => {
+  const music=await import('../netlify/lib/chat/music.mjs');
+  const old=await db.get('config/settings');
+  const get=path=>admin(adminReq('GET',path,null,cookie));
+  const post=(path,body)=>admin(adminReq('POST',path,body,cookie));
+  const put=(path,body)=>admin(adminReq('PUT',path,body,cookie));
+  let id;
+  const wishId='L'.repeat(22), url='https://open.spotify.com/track/'+wishId;
+  try {
+    assert.equal((await admin(adminReq('GET','live'))).status,401);
+    assert.equal((await admin(adminReq('POST','live/timeout',{login:'raiderin',seconds:60,confirm:true}))).status,401);
+    await put('settings',{chatEnabled:true,chatCommands:true,musicWishEnabled:true,musicSongEnabled:true,modEnabled:true,commandCooldown:0});
+    const pairing=await music.makePair(); await music.publishTrack(pairing,{title:'Test Track',artist:'Test',playing:true});
+    await music.wishReply({chatter_user_id:'901',chatter_user_name:'Live-Fan'},url,await getSettings());
+    const cmd=await (await post('commands',{name:'Live-Test',trigger:{type:'command',word:'!regietest'},actions:[{type:'chat',text:'Live {user}: {args} #{count}'}],cooldown:5,enabled:true})).json();
+    id=cmd.id;assert.ok(id);
+    const before=calls.length;
+    const snap=await (await get('live')).json();
+    assert.equal(calls.length,before,'Snapshot löst keine Twitch-Netzwerkanfragen aus');
+    assert.equal(snap.music.track.title,'Test Track');
+    assert.equal(snap.music.wishes.find(w=>w.id===wishId).status,'offen');
+    assert.ok(snap.commands.find(c=>c.id===id).needsArgs);
+    assert.ok(!JSON.stringify(snap).includes(pairing));
+    assert.equal((await put('music/wish/'+wishId,{status:'angenommen',expected:'offen'})).status,200);
+    assert.equal((await put('music/wish/'+wishId,{status:'abgelehnt',expected:'offen'})).status,409);
+    assert.equal((await put('music/wish/'+wishId,{status:'gespielt',expected:'angenommen'})).status,200);
+    assert.equal((await post('live/command',{id,args:'Hello'})).status,200);
+    assert.match(chats().at(-1),/Live .*Hello #1/);
+    assert.equal((await db.get('counter/'+id)),1);
+    assert.equal((await post('live/command',{id,args:'again'})).status,429);
+    await put('commands/'+id,{enabled:false});
+    assert.equal((await post('live/command',{id,args:'again'})).status,400);
+    assert.equal((await post('live/builtin',{id:'music-song'})).status,200);
+    assert.match(chats().at(-1),/Test Track/);
+    const bans=()=>calls.filter(c=>c.path.endsWith('/moderation/bans'));
+    const n=bans().length;
+    assert.equal((await post('live/timeout',{login:'raiderin',seconds:60})).status,400);
+    assert.equal((await post('live/timeout',{login:'raiderin',seconds:999999,confirm:true})).status,400);
+    assert.equal(bans().length,n);
+    assert.equal((await post('live/timeout',{login:'raiderin',seconds:60,confirm:true})).status,200);
+    assert.equal(bans().length,n+1);
+    assert.equal(bans().at(-1).body.data.duration,60);
+    assert.ok((await (await get('live')).json()).log.some(e=>e.rule==='manual'&&e.user==='raiderin'));
+  } finally {
+    if(id)await admin(adminReq('DELETE','commands/'+id,{},cookie));
+    await music.revokePair();await music.removeWish(wishId);await db.set('config/settings',old??{});
+  }
+});
+
 fs.rmSync(process.env.LOCAL_STORE_DIR, { recursive: true, force: true });
 console.log(`\n${n} Tests bestanden`);
