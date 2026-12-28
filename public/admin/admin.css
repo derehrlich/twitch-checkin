@@ -228,3 +228,9 @@ a.live-btn.ghost { border:1px solid var(--rand-stark); background:var(--feld); c
   .live-primary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .live-primary .live-category { font-size:1rem; min-height:85px; }
 }
+
+.live-sync { margin:0; font-size:.94rem; overflow-wrap:anywhere; }
+
+.live-backbar { position:sticky; top:62px; z-index:15; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:6px; background:var(--bg); border:1px solid var(--rand-stark); border-radius:14px; }
+.live-backbar .live-btn { min-height:50px; font-size:.94rem; }
+@media(max-width:349px) { .live-backbar .live-btn { font-size:.8rem; } }

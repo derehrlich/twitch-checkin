@@ -44,6 +44,10 @@
     <div id="pageHead" class="page-head"><span id="pageIcon" aria-hidden="true"></span><h2 id="pageTitle"></h2></div>
 
     <div class="tab-panel hidden" data-panel="live" id="livePanel">
+      <nav class="live-backbar" aria-label="Zurück">
+        <a class="live-btn ghost" href="#start" data-go="start" id="liveBack">← Zurück zur Stadtwache</a>
+        <button type="button" class="live-btn ghost" id="liveBackOverview">↑ Live-Übersicht</button>
+      </nav>
       <section class="live-banner" aria-label="Live-Status">
         <div><span class="live-connection" id="liveConnection">Lädt …</span><span class="live-status" id="liveStatus" role="status">Lädt …</span></div>
         <div class="live-now"><span aria-hidden="true">♫</span><strong id="liveSong">Lädt …</strong></div>
@@ -654,6 +658,16 @@
         <h2>Musikwunschliste</h2>
         <p>Mit <code>!songwunsch https://open.spotify.com/track/…</code> können Zuschauer einen Wunsch einreichen, sobald du die Funktion unten freischaltest. Du entscheidest selbst, ob und wann du ihn spielst. Die Liste lädt keine Musik und startet keine Wiedergabe.</p>
         <p id="musicWishCount" class="muted"></p><div id="musicWishes"></div>
+      </section>
+      <section class="card">
+        <h2>Spotify-Wunschplaylist (optional)</h2>
+        <p>Angenommene Wünsche automatisch in deine eigene private Spotify-Playlist übernehmen. Es wird keine Musik gestartet und nichts aus anderen Playlists entfernt.</p>
+        <p>Im <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">Spotify Developer Dashboard</a> eine persönliche App anlegen (Premium erforderlich) und diese Callback-Adresse hinterlegen:</p>
+        <p><code id="spotifyRedirect">–</code> <button type="button" class="ghost" id="spotifyRedirectCopy">Kopieren</button></p>
+        <div class="row"><div><label for="spotifyClient">Spotify Client-ID (kein Client Secret)</label><input id="spotifyClient" autocomplete="off" maxlength="32" placeholder="Client-ID"></div><div><label for="spotifyPlaylist">Eigene private Spotify-Playlist</label><input id="spotifyPlaylist" autocomplete="off" maxlength="250" placeholder="Playlist-Link oder ID"></div></div>
+        <div class="row"><button id="spotifySave" type="button">Speichern</button><button id="spotifyConnect" type="button" class="ghost">Mit Spotify verbinden</button><button id="spotifyDisconnect" type="button" class="ghost">Verbindung trennen</button></div>
+        <p id="spotifyStatus" class="muted" aria-live="polite">Noch nicht geladen.</p>
+        <p class="muted">Nur private Playlist-Lese-/Schreibrechte. Kein Wiedergabezugriff; Kontokennung nur zum Abgleich des Playlist-Eigentümers. Die Verbindung ist unabhängig von der Windows-Titelanzeige. Spotify-Playlists sind für privates Hören; nutze im öffentlichen Stream ausschließlich dafür freigegebene Musikquellen.</p>
       </section>
       <h2 class="part">Einstellungen und Befehle</h2>
       <div data-schema="musik" class="folds"></div>

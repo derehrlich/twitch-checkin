@@ -23,6 +23,7 @@ const form = () => ({ minutes: $('ssMin').value, rotateSeconds: $('ssRot').value
 export async function loadStartscreen() { v = await api('GET', 'startscreen'); render(); }
 
 export function initStartscreen() {
+  document.addEventListener('admin:tab',e=>{if(e.detail==='startscreen')loadStartscreen().catch(()=>{});});
   $('ssSave').addEventListener('click', run(async () => { v = await api('PUT', 'startscreen', form()); render(); toast('Gespeichert ✓'); }));
   // Starten speichert die Felder gleich mit, damit der Vorlauf aus dem Formular gilt
   $('ssStart').addEventListener('click', run(async () => { await api('PUT', 'startscreen', form()); v = await api('POST', 'startscreen/start', { minutes: $('ssMin').value }); render(); toast('Startbildschirm läuft ✓'); }));
