@@ -3,7 +3,7 @@
 import { $, esc, toast } from './core.js';
 
 export const NAV = [
-  ['', [['start', '🏠', 'Start']]],
+  ['', [['start', '🏠', 'Start'], ['live', '🎛️', 'Live-Regie']]],
   ['Stream', [['zuschauer', '✅', 'Check-in und Besucher'], ['ereignisse', '🔔', 'Alerts'], ['raids', '⚔️', 'Raids']]],
   ['Chat', [['commands', '💬', 'Eigene Commands'], ['chat', '❗', 'Befehle und Shoutout'], ['moderation', '🛡️', 'Moderation'], ['chatleiste', '🗨️', 'Chat im Stream']]],
   ['Belohnungen', [['soundboard', '🔊', 'Soundboard'], ['einlaufsound', '🎺', 'Einlaufsound'], ['alpakas', '🦙', 'Alpakas'], ['community', '🏆', 'Rangliste'], ['level', '🏗️', 'Dorf-Level'], ['meine', '🙋', 'Meine Stadtwache']]],

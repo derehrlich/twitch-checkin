@@ -92,11 +92,11 @@ export async function wishReply(e, args, settings, now = Date.now()) {
     return `🎵 Musikwunsch von ${name || 'dir'} wurde aufgenommen. Marcel entscheidet, ob er gespielt wird.`;
   });
 }
-export async function setWishStatus(id, status) {
+export async function setWishStatus(id, status, expected) {
   if (!TRACK_ID.test(String(id)) || !WISH_STATUS.includes(status)) return false;
   return serial(async () => {
     const entry = await db.get(WISH_PREFIX + id);
-    if (!entry) return false;
+    if (!entry || (expected !== undefined && entry.status !== expected)) return false;
     await db.set(WISH_PREFIX + id, { ...entry, status });
     return true;
   });

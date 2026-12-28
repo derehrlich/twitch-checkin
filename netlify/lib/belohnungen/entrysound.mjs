@@ -162,9 +162,10 @@ export async function submitUpload(userId, { name, buf, type }) {
 
 // ---- Admin: Freigabe, Ablehnung, Entfernen
 
-export async function approve(userId, settings, now = new Date()) {
+export async function approve(userId, settings, now = new Date(), expectedAt) {
   const rec = await getEntry(userId);
   if (!rec?.pending) return { error: 'Nichts zu prüfen', status: 404 };
+  if(expectedAt !== undefined && rec.pending.at !== expectedAt) return { error: 'Upload wurde inzwischen geändert. Bitte erneut anhören.', status: 409 };
   const file = await db.get(pendingKey(userId));
   if (!file) return { error: 'Die Datei fehlt', status: 404 };
   const next = { ...rec, soundName: rec.pending.name, soundVersion: now.getTime(), uploadsLeft: 0, pending: null, rejected: null };
@@ -181,9 +182,10 @@ export async function approve(userId, settings, now = new Date()) {
 }
 
 /** Lehnt die Datei ab. refund: beim Kauf die Punkte zurück; sonst darf die Person eine andere Datei hochladen. */
-export async function reject(userId, settings, { reason = '', refund = false } = {}) {
+export async function reject(userId, settings, { reason = '', refund = false, expectedAt } = {}) {
   const rec = await getEntry(userId);
   if (!rec?.pending) return { error: 'Nichts zu prüfen', status: 404 };
+  if(expectedAt !== undefined && rec.pending.at !== expectedAt) return { error: 'Upload wurde inzwischen geändert. Bitte erneut prüfen.', status: 409 };
   const why = String(reason).trim().slice(0, 120) || 'passt leider nicht';
   await db.delete(pendingKey(userId));
   const vars = { ...baseVars(settings, rec.name), reason: why };

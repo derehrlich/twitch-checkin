@@ -29,6 +29,7 @@ import { umfrageRoute } from '../lib/admin/umfrage.mjs';
 import { levelRoute } from '../lib/admin/level.mjs';
 import { startscreen } from '../lib/admin/startscreen.mjs';
 import { music } from '../lib/admin/music.mjs';
+import { live } from '../lib/admin/live.mjs';
 
 export const config = { path: '/api/admin/*' };
 
@@ -66,6 +67,7 @@ const ROUTES = {
   level: levelRoute,
   startscreen,
   music,
+  live,
 };
 
 export default async (req) => {
